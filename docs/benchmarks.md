@@ -291,3 +291,21 @@ Full reports: [`../results/v2.10/`](../results/v2.10/). Bilingual 30-prompt sche
 | `Llama-3.2-3B-Instruct` | `nf4` | 0.0807 | 3.26% (25) | 63.3% → 63.3% (`+0.00 pp`) | `p = 1.0000` (`1 / 1`) | `0.0029` vs **`0.1170` (`40.3×`)** | **2,338 MB** |
 
 - **Takeaway:** Under `NF4`, quantization breaks **argument extraction far more than tool selection** across all 3 families (`EXAONE` `2.8×`, `Qwen2.5-3B` `10.0×`, `Llama-3.2-3B` `40.3×`). Naive `kv_int4` wipes out `Qwen2.5-3B` tool calling (`76.7% → 0.0%`, `27/30 invalid_json`, `p = 0.0000`), while `KIVI+Sink` restores it (`0.0242` KL, `0` regressions). On `korean_args`, `EXAONE-3.5-2.4B` leads (`83.3%`) vs `Qwen2.5-3B` (`50.0%`) and `Llama-3.2-3B` (`33.3%`).
+
+---
+
+## `v2.2.0` — Speculative Decoding Compatibility (`facet spec-check`, `ko_v2` 24q)
+
+Full reports & inline SVG dashboards: [`../results/v2.20/`](../results/v2.20/). Exact Leviathan et al. (2023) acceptance `α = Σ min(P, Q)` and speedup `E[#tok] / (K·c + 1)`.
+
+| Draft → Target | Tokens | Mean `α` | Greedy Match | Mean KL | Cost Ratio `c` | Best `K` (Est. Speedup) | Weakest Axis (`α`) | Strongest Axis (`α`) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| `Qwen2.5-3B (nf4)` → `3B (fp16)` | 596 | **90.24%** | 89.43% | 0.4265 | 0.25 | `K=5` (**`2.09×`**) | `grammar` (`78.54%`) | `json` (`94.78%`) |
+| `Qwen2.5-3B (fp16+kv_int4)` → `3B (fp16)` | 596 | **`18.37%`** | 20.30% | **9.8066** | 0.25 | `K=4` (**`0.61×`**, slower!) | `refusal` (`15.79%`) | `json` (`27.48%`) |
+| **`Qwen2.5-3B (fp16+kv_int4_kivi_sink)` → `3B (fp16)`** | 596 | **`96.13%`** | **95.47%** | **0.1024** | 0.25 | `K=8` (**`2.58×`**) | `grammar` (`91.83%`) | `citation` (`98.20%`) |
+| `Qwen2.5-0.5B (fp16)` → `3B (fp16)` | 596 | 77.54% | 78.36% | 1.4502 | 0.15 | `K=4` (`2.00×`) | `grammar` (`49.34%`) | `json` (`86.46%`) |
+| **`Qwen2.5-0.5B (fp16)` → `7B (nf4)`** | 499 | 79.29% | 79.76% | 1.2006 | 0.08 | `K=5` (**`2.59×`**) | `grammar` (`40.42%`) | `json` (**`90.60%`**) |
+| `Qwen2.5-3B (fp16)` → `7B (nf4)` | 499 | 85.38% | 85.17% | 0.9785 | 0.25 | `K=4` (`1.87×`) | `grammar` (`52.40%`) | `json` (`90.80%`) |
+| **`EXAONE-2.4B (fp16)` → `7.8B (nf4)`** (native) | 646 | **`90.75%`** | **92.26%** | **0.3910** | 0.30 | `K=5` (`1.91×`) | `citation` (`67.21%`) | `json` (**`99.21%`**) |
+
+- **Takeaway:** Naive `kv_int4` makes self-speculative decoding **slower than baseline (`0.61×`, `α=18.37%`)**; `KIVI+Sink` flips it to **`2.58×` (`α=96.13%`)**. Across sizes, **Korean `grammar` is the speculative bottleneck** (`40.4%–52.4%` for Qwen2.5 drafts), whereas **`json` reaches `90.6%–99.2%`**. At realistic step cost ratio, **`Qwen2.5-0.5B` (`2.59×` at `c=0.08`) beats `3B` (`1.87×` at `c=0.25`)** as a draft for `7B`.

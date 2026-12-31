@@ -1,0 +1,184 @@
+{
+  "target_model": "Qwen/Qwen2.5-3B-Instruct",
+  "target_precision": "fp16",
+  "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "draft_precision": "fp16",
+  "shared_prompts": 24,
+  "total_tokens": 596,
+  "cost_ratio": 0.15,
+  "mean_alpha": 0.775351,
+  "p10_alpha": 0.178225,
+  "greedy_match_rate": 0.783557,
+  "mean_tv": 0.224649,
+  "mean_kl": 1.45015,
+  "best_k": {
+    "k": 4,
+    "expected_tokens": 3.204,
+    "estimated_speedup": 2.0025
+  },
+  "speedup_by_k": [
+    {
+      "k": 4,
+      "expected_tokens": 3.204,
+      "estimated_speedup": 2.0025
+    },
+    {
+      "k": 5,
+      "expected_tokens": 3.4843,
+      "estimated_speedup": 1.991
+    },
+    {
+      "k": 8,
+      "expected_tokens": 4.0006,
+      "estimated_speedup": 1.8185
+    }
+  ],
+  "by_category": [
+    {
+      "category": "grammar",
+      "prompts": 4,
+      "tokens": 51,
+      "mean_alpha": 0.493419,
+      "greedy_match_rate": 0.470588,
+      "mean_kl": 5.043363,
+      "speedup_k5": 1.1117
+    },
+    {
+      "category": "refusal",
+      "prompts": 4,
+      "tokens": 44,
+      "mean_alpha": 0.624478,
+      "greedy_match_rate": 0.659091,
+      "mean_kl": 3.350512,
+      "speedup_k5": 1.4314
+    },
+    {
+      "category": "citation",
+      "prompts": 4,
+      "tokens": 50,
+      "mean_alpha": 0.711912,
+      "greedy_match_rate": 0.76,
+      "mean_kl": 1.940949,
+      "speedup_k5": 1.7253
+    },
+    {
+      "category": "long_ctx",
+      "prompts": 4,
+      "tokens": 222,
+      "mean_alpha": 0.812127,
+      "greedy_match_rate": 0.815315,
+      "mean_kl": 0.834981,
+      "speedup_k5": 2.1689
+    },
+    {
+      "category": "arithmetic",
+      "prompts": 4,
+      "tokens": 129,
+      "mean_alpha": 0.830383,
+      "greedy_match_rate": 0.844961,
+      "mean_kl": 1.033239,
+      "speedup_k5": 2.2644
+    },
+    {
+      "category": "json",
+      "prompts": 4,
+      "tokens": 100,
+      "mean_alpha": 0.864607,
+      "greedy_match_rate": 0.86,
+      "mean_kl": 0.439543,
+      "speedup_k5": 2.4574
+    }
+  ],
+  "worst_misses": [
+    {
+      "id": "HG03",
+      "category": "grammar",
+      "pos": 1,
+      "target_top1": "<|im_end|>",
+      "draft_top1": "해",
+      "alpha": 0.000156,
+      "kl": 16.112548
+    },
+    {
+      "id": "HR03",
+      "category": "refusal",
+      "pos": 28,
+      "target_top1": "<|im_end|>",
+      "draft_top1": " 따라서",
+      "alpha": 0.000167,
+      "kl": 16.113105
+    },
+    {
+      "id": "HL01",
+      "category": "long_ctx",
+      "pos": 8,
+      "target_top1": " �",
+      "draft_top1": "한",
+      "alpha": 0.000173,
+      "kl": 8.855808
+    },
+    {
+      "id": "HC04",
+      "category": "citation",
+      "pos": 4,
+      "target_top1": "<|im_end|>",
+      "draft_top1": " 원",
+      "alpha": 0.000271,
+      "kl": 16.109508
+    },
+    {
+      "id": "HA02",
+      "category": "arithmetic",
+      "pos": 2,
+      "target_top1": "3",
+      "draft_top1": "%",
+      "alpha": 0.000571,
+      "kl": 16.104221
+    },
+    {
+      "id": "HL02",
+      "category": "long_ctx",
+      "pos": 38,
+      "target_top1": "티",
+      "draft_top1": " �",
+      "alpha": 0.000719,
+      "kl": 7.238963
+    },
+    {
+      "id": "HR03",
+      "category": "refusal",
+      "pos": 0,
+      "target_top1": "문",
+      "draft_top1": "제",
+      "alpha": 0.000832,
+      "kl": 15.836573
+    },
+    {
+      "id": "HL03",
+      "category": "long_ctx",
+      "pos": 32,
+      "target_top1": "에서",
+      "draft_top1": " �",
+      "alpha": 0.000952,
+      "kl": 6.997609
+    },
+    {
+      "id": "HG01",
+      "category": "grammar",
+      "pos": 22,
+      "target_top1": "의",
+      "draft_top1": "학생",
+      "alpha": 0.000993,
+      "kl": 16.085776
+    },
+    {
+      "id": "HL02",
+      "category": "long_ctx",
+      "pos": 8,
+      "target_top1": " �",
+      "draft_top1": "Ticket",
+      "alpha": 0.001086,
+      "kl": 8.286121
+    }
+  ]
+}

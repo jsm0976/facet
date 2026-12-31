@@ -1,0 +1,184 @@
+{
+  "target_model": "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct",
+  "target_precision": "nf4",
+  "draft_model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct",
+  "draft_precision": "fp16",
+  "shared_prompts": 24,
+  "total_tokens": 646,
+  "cost_ratio": 0.3,
+  "mean_alpha": 0.907454,
+  "p10_alpha": 0.604696,
+  "greedy_match_rate": 0.922601,
+  "mean_tv": 0.092546,
+  "mean_kl": 0.390998,
+  "best_k": {
+    "k": 5,
+    "expected_tokens": 4.7716,
+    "estimated_speedup": 1.9087
+  },
+  "speedup_by_k": [
+    {
+      "k": 4,
+      "expected_tokens": 4.1563,
+      "estimated_speedup": 1.8892
+    },
+    {
+      "k": 5,
+      "expected_tokens": 4.7716,
+      "estimated_speedup": 1.9087
+    },
+    {
+      "k": 8,
+      "expected_tokens": 6.2966,
+      "estimated_speedup": 1.8519
+    }
+  ],
+  "by_category": [
+    {
+      "category": "citation",
+      "prompts": 4,
+      "tokens": 26,
+      "mean_alpha": 0.672135,
+      "greedy_match_rate": 0.692308,
+      "mean_kl": 1.929946,
+      "speedup_k5": 1.1075
+    },
+    {
+      "category": "grammar",
+      "prompts": 4,
+      "tokens": 60,
+      "mean_alpha": 0.808971,
+      "greedy_match_rate": 0.866667,
+      "mean_kl": 1.03291,
+      "speedup_k5": 1.507
+    },
+    {
+      "category": "long_ctx",
+      "prompts": 4,
+      "tokens": 151,
+      "mean_alpha": 0.856851,
+      "greedy_match_rate": 0.880795,
+      "mean_kl": 0.544783,
+      "speedup_k5": 1.6884
+    },
+    {
+      "category": "arithmetic",
+      "prompts": 4,
+      "tokens": 256,
+      "mean_alpha": 0.935478,
+      "greedy_match_rate": 0.9375,
+      "mean_kl": 0.219802,
+      "speedup_k5": 2.0446
+    },
+    {
+      "category": "refusal",
+      "prompts": 4,
+      "tokens": 12,
+      "mean_alpha": 0.953564,
+      "greedy_match_rate": 1.0,
+      "mean_kl": 0.049218,
+      "speedup_k5": 2.138
+    },
+    {
+      "category": "json",
+      "prompts": 4,
+      "tokens": 141,
+      "mean_alpha": 0.992139,
+      "greedy_match_rate": 1.0,
+      "mean_kl": 0.009288,
+      "speedup_k5": 2.3533
+    }
+  ],
+  "worst_misses": [
+    {
+      "id": "HC03",
+      "category": "citation",
+      "pos": 4,
+      "target_top1": "[|endofturn|]",
+      "draft_top1": " 숙박",
+      "alpha": 1.2e-05,
+      "kl": 16.117773
+    },
+    {
+      "id": "HL01",
+      "category": "long_ctx",
+      "pos": 23,
+      "target_top1": " 배포",
+      "draft_top1": " **",
+      "alpha": 0.007286,
+      "kl": 4.930323
+    },
+    {
+      "id": "HC04",
+      "category": "citation",
+      "pos": 4,
+      "target_top1": "[|endofturn|]",
+      "draft_top1": ",",
+      "alpha": 0.01712,
+      "kl": 4.194002
+    },
+    {
+      "id": "HL03",
+      "category": "long_ctx",
+      "pos": 5,
+      "target_top1": " 로그",
+      "draft_top1": "과",
+      "alpha": 0.027534,
+      "kl": 3.638958
+    },
+    {
+      "id": "HG04",
+      "category": "grammar",
+      "pos": 3,
+      "target_top1": "를",
+      "draft_top1": "도",
+      "alpha": 0.029645,
+      "kl": 15.157943
+    },
+    {
+      "id": "HC01",
+      "category": "citation",
+      "pos": 5,
+      "target_top1": "\n",
+      "draft_top1": "암",
+      "alpha": 0.046009,
+      "kl": 3.078985
+    },
+    {
+      "id": "HA02",
+      "category": "arithmetic",
+      "pos": 8,
+      "target_top1": " 제품",
+      "draft_top1": "의",
+      "alpha": 0.046182,
+      "kl": 3.15403
+    },
+    {
+      "id": "HA01",
+      "category": "arithmetic",
+      "pos": 0,
+      "target_top1": "물건",
+      "draft_top1": "1",
+      "alpha": 0.049078,
+      "kl": 15.130806
+    },
+    {
+      "id": "HC01",
+      "category": "citation",
+      "pos": 3,
+      "target_top1": "4",
+      "draft_top1": "2",
+      "alpha": 0.061855,
+      "kl": 2.783005
+    },
+    {
+      "id": "HL03",
+      "category": "long_ctx",
+      "pos": 46,
+      "target_top1": " 번호",
+      "draft_top1": "는",
+      "alpha": 0.074436,
+      "kl": 2.87892
+    }
+  ]
+}

@@ -33,7 +33,7 @@ from facet.suites import BUILTIN_SUITES, list_suites, load_suite_pack, render_su
 from facet.tool_eval import analyze_tool_calls, diagnose_tool_output, parse_tool_call, render_tool_report_md
 from facet.xray import render_xray_html
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 __all__ = [
     "BUILTIN_SUITES",

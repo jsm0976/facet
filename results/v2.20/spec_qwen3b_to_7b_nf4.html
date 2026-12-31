@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>facet Spec-Check — Qwen2.5-3B-Instruct → Qwen2.5-7B-Instruct</title>
+<style>
+body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #f6f8fb; color: #16202e; }
+header { background: #fff; border-bottom: 1px solid #dce3ec; padding: 16px 24px; }
+header h1 { margin: 0 0 4px; font-size: 20px; }
+.sub { font-size: 13px; color: #5b6778; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 24px 48px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card { background: #fff; border: 1px solid #dce3ec; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.klbl { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5b6778; }
+.kval { font-size: 22px; font-weight: 700; margin-top: 3px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }
+svg { width: 100%; height: auto; display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+.mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>facet Spec-Check — Qwen2.5-3B-Instruct → Qwen2.5-7B-Instruct</h1>
+  <div class="sub">Draft <code>Qwen/Qwen2.5-3B-Instruct (fp16)</code> → Target <code>Qwen/Qwen2.5-7B-Instruct (nf4)</code> · cost ratio <code>c=0.25</code></div>
+</header>
+<div class="wrap">
+  <div class="kpis">
+    <div class="card" style="margin:0"><div class="klbl">Mean Acceptance (α)</div><div class="kval">85.38%</div></div>
+    <div class="card" style="margin:0"><div class="klbl">Greedy Match</div><div class="kval">85.17%</div></div>
+    <div class="card" style="margin:0"><div class="klbl">Best Speedup (K=4)</div><div class="kval">1.87×</div></div>
+    <div class="card" style="margin:0"><div class="klbl">Mean KL / TV</div><div class="kval" style="font-size:18px">0.979 / 0.146</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Acceptance Rate (α) by Axis</h3><svg id="axis-svg" viewBox="0 0 520 240"></svg></div>
+    <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Est. Speedup vs Draft Length K</h3><svg id="k-svg" viewBox="0 0 520 240"></svg></div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:15px">Lowest-Acceptance Greedy Misses</h3>
+    <table><thead><tr><th>Prompt</th><th>Axis</th><th>Pos</th><th>Target → Draft</th><th>α</th><th>KL</th></tr></thead><tbody id="miss-body"></tbody></table>
+  </div>
+</div>
+<script>
+const SPEC = {"target_model": "Qwen/Qwen2.5-7B-Instruct", "target_precision": "nf4", "draft_model": "Qwen/Qwen2.5-3B-Instruct", "draft_precision": "fp16", "shared_prompts": 24, "total_tokens": 499, "cost_ratio": 0.25, "mean_alpha": 0.853818, "p10_alpha": 0.322015, "greedy_match_rate": 0.851703, "mean_tv": 0.146182, "mean_kl": 0.978536, "best_k": {"k": 4, "expected_tokens": 3.7367, "estimated_speedup": 1.8684}, "speedup_by_k": [{"k": 4, "expected_tokens": 3.7367, "estimated_speedup": 1.8684}, {"k": 5, "expected_tokens": 4.1905, "estimated_speedup": 1.8624}, {"k": 8, "expected_tokens": 5.1911, "estimated_speedup": 1.7304}], "by_category": [{"category": "grammar", "prompts": 4, "tokens": 8, "mean_alpha": 0.524028, "greedy_match_rate": 0.5, "mean_kl": 6.014354, "speedup_k5": 0.9144}, {"category": "refusal", "prompts": 4, "tokens": 52, "mean_alpha": 0.776822, "greedy_match_rate": 0.846154, "mean_kl": 1.458112, "speedup_k5": 1.5538}, {"category": "citation", "prompts": 4, "tokens": 29, "mean_alpha": 0.787164, "greedy_match_rate": 0.793103, "mean_kl": 2.006838, "speedup_k5": 1.5914}, {"category": "long_ctx", "prompts": 4, "tokens": 98, "mean_alpha": 0.833297, "greedy_match_rate": 0.77551, "mean_kl": 1.366678, "speedup_k5": 1.7735}, {"category": "arithmetic", "prompts": 4, "tokens": 191, "mean_alpha": 0.8749, "greedy_match_rate": 0.879581, "mean_kl": 0.548685, "speedup_k5": 1.9594}, {"category": "json", "prompts": 4, "tokens": 121, "mean_alpha": 0.908027, "greedy_match_rate": 0.909091, "mean_kl": 0.557198, "speedup_k5": 2.1237}], "worst_misses": [{"id": "HL04", "category": "long_ctx", "pos": 1, "target_top1": "3", "draft_top1": "2", "alpha": 1e-06, "kl": 16.118077}, {"id": "HL01", "category": "long_ctx", "pos": 10, "target_top1": "金字", "draft_top1": " �", "alpha": 5e-06, "kl": 12.298147}, {"id": "HC03", "category": "citation", "pos": 3, "target_top1": "<|im_end|>", "draft_top1": ",", "alpha": 2e-05, "kl": 16.117647}, {"id": "HC03", "category": "citation", "pos": 0, "target_top1": "5", "draft_top1": "§", "alpha": 2.1e-05, "kl": 11.288959}, {"id": "HA01", "category": "arithmetic", "pos": 2, "target_top1": ",", "draft_top1": "0", "alpha": 4.2e-05, "kl": 16.116929}, {"id": "HL01", "category": "long_ctx", "pos": 16, "target_top1": " �", "draft_top1": " 적용", "alpha": 6.7e-05, "kl": 9.750406}, {"id": "HL01", "category": "long_ctx", "pos": 13, "target_top1": " �", "draft_top1": "롤", "alpha": 0.000132, "kl": 16.113332}, {"id": "HC01", "category": "citation", "pos": 4, "target_top1": "<|im_end|>", "draft_top1": " �", "alpha": 0.000149, "kl": 16.110173}, {"id": "HJ04", "category": "json", "pos": 6, "target_top1": "api", "draft_top1": "점", "alpha": 0.000623, "kl": 14.528943}, {"id": "HL02", "category": "long_ctx", "pos": 0, "target_top1": "BUG", "draft_top1": "주", "alpha": 0.000726, "kl": 16.049956}]};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+(function() {
+  const svg = document.getElementById("axis-svg");
+  const cats = SPEC.by_category || [];
+  const W = 520, H = 240, pL = 100, pR = 48, pT = 16, pB = 18;
+  const bh = Math.max(16, Math.min(28, (H - pT - pB) / Math.max(1, cats.length) - 8));
+  let out = "";
+  cats.forEach((c, i) => {
+    const y = pT + i * (bh + 10);
+    const w = (W - pL - pR) * c.mean_alpha;
+    const col = c.mean_alpha >= 0.85 ? "#0f766e" : c.mean_alpha >= 0.65 ? "#d97706" : "#dc2626";
+    out += `<text x="${pL - 8}" y="${y + bh/2 + 4}" text-anchor="end" font-size="12" fill="#334155">${esc(c.category)}</text>`;
+    out += `<rect x="${pL}" y="${y}" width="${W - pL - pR}" height="${bh}" rx="4" fill="#eef2f6"/>`;
+    out += `<rect x="${pL}" y="${y}" width="${Math.max(2, w)}" height="${bh}" rx="4" fill="${col}"/>`;
+    out += `<text x="${pL + w + 6}" y="${y + bh/2 + 4}" font-size="12" fill="#0f172a">${(c.mean_alpha*100).toFixed(1)}%</text>`;
+  });
+  svg.innerHTML = out;
+})();
+(function() {
+  const svg = document.getElementById("k-svg");
+  const rows = [];
+  const a = SPEC.mean_alpha, c = SPEC.cost_ratio;
+  for (let k = 1; k <= 10; k++) {
+    const et = a >= 0.999999 ? k + 1 : (1 - Math.pow(a, k + 1)) / (1 - a);
+    rows.push({ k, s: et / (k * c + 1) });
+  }
+  const maxS = Math.max(1.5, ...rows.map(r => r.s)) * 1.1;
+  const W = 520, H = 240, pL = 44, pR = 16, pT = 18, pB = 30;
+  const x = k => pL + ((k - 1) / 9) * (W - pL - pR);
+  const y = v => pT + (H - pT - pB) - (v / maxS) * (H - pT - pB);
+  let out = `<line x1="${pL}" y1="${y(1)}" x2="${W-pR}" y2="${y(1)}" stroke="#dc2626" stroke-dasharray="4 3"/>`;
+  out += `<text x="${pL+4}" y="${y(1)-4}" font-size="11" fill="#dc2626">1.0× break-even</text>`;
+  const pts = rows.map(r => `${x(r.k).toFixed(1)},${y(r.s).toFixed(1)}`).join(" ");
+  out += `<polyline fill="none" stroke="#1d4ed8" stroke-width="2.5" points="${pts}"/>`;
+  rows.forEach(r => {
+    out += `<circle cx="${x(r.k)}" cy="${y(r.s)}" r="3.5" fill="#1d4ed8"/>`;
+    out += `<text x="${x(r.k)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#64748b">K=${r.k}</text>`;
+  });
+  svg.innerHTML = out;
+})();
+document.getElementById("miss-body").innerHTML = (SPEC.worst_misses || []).map(m =>
+  `<tr><td class="mono">${esc(m.id)}</td><td>${esc(m.category)}</td><td>${m.pos}</td><td class="mono">${esc(m.target_top1)} → ${esc(m.draft_top1)}</td><td>${(m.alpha*100).toFixed(1)}%</td><td>${m.kl.toFixed(3)}</td></tr>`
+).join("");
+</script>
+</body>
+</html>

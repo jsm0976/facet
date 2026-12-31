@@ -1,0 +1,184 @@
+{
+  "target_model": "Qwen/Qwen2.5-3B-Instruct",
+  "target_precision": "fp16",
+  "draft_model": "Qwen/Qwen2.5-3B-Instruct",
+  "draft_precision": "nf4",
+  "shared_prompts": 24,
+  "total_tokens": 596,
+  "cost_ratio": 0.25,
+  "mean_alpha": 0.902394,
+  "p10_alpha": 0.604962,
+  "greedy_match_rate": 0.894295,
+  "mean_tv": 0.097606,
+  "mean_kl": 0.426481,
+  "best_k": {
+    "k": 5,
+    "expected_tokens": 4.713,
+    "estimated_speedup": 2.0947
+  },
+  "speedup_by_k": [
+    {
+      "k": 4,
+      "expected_tokens": 4.1147,
+      "estimated_speedup": 2.0573
+    },
+    {
+      "k": 5,
+      "expected_tokens": 4.713,
+      "estimated_speedup": 2.0947
+    },
+    {
+      "k": 8,
+      "expected_tokens": 6.18,
+      "estimated_speedup": 2.06
+    }
+  ],
+  "by_category": [
+    {
+      "category": "grammar",
+      "prompts": 4,
+      "tokens": 51,
+      "mean_alpha": 0.785439,
+      "greedy_match_rate": 0.745098,
+      "mean_kl": 1.016924,
+      "speedup_k5": 1.5851
+    },
+    {
+      "category": "refusal",
+      "prompts": 4,
+      "tokens": 44,
+      "mean_alpha": 0.877944,
+      "greedy_match_rate": 0.886364,
+      "mean_kl": 0.48902,
+      "speedup_k5": 1.9738
+    },
+    {
+      "category": "citation",
+      "prompts": 4,
+      "tokens": 50,
+      "mean_alpha": 0.9005,
+      "greedy_match_rate": 0.92,
+      "mean_kl": 0.734877,
+      "speedup_k5": 2.085
+    },
+    {
+      "category": "long_ctx",
+      "prompts": 4,
+      "tokens": 222,
+      "mean_alpha": 0.907114,
+      "greedy_match_rate": 0.891892,
+      "mean_kl": 0.364317,
+      "speedup_k5": 2.119
+    },
+    {
+      "category": "arithmetic",
+      "prompts": 4,
+      "tokens": 129,
+      "mean_alpha": 0.914413,
+      "greedy_match_rate": 0.922481,
+      "mean_kl": 0.408554,
+      "speedup_k5": 2.1572
+    },
+    {
+      "category": "json",
+      "prompts": 4,
+      "tokens": 100,
+      "mean_alpha": 0.947767,
+      "greedy_match_rate": 0.93,
+      "mean_kl": 0.104772,
+      "speedup_k5": 2.3418
+    }
+  ],
+  "worst_misses": [
+    {
+      "id": "HL01",
+      "category": "long_ctx",
+      "pos": 38,
+      "target_top1": "롤",
+      "draft_top1": " �",
+      "alpha": 1e-06,
+      "kl": 15.090499
+    },
+    {
+      "id": "HC01",
+      "category": "citation",
+      "pos": 26,
+      "target_top1": " �",
+      "draft_top1": " 주",
+      "alpha": 2e-06,
+      "kl": 16.118029
+    },
+    {
+      "id": "HC01",
+      "category": "citation",
+      "pos": 22,
+      "target_top1": "5",
+      "draft_top1": "2",
+      "alpha": 7e-06,
+      "kl": 16.117888
+    },
+    {
+      "id": "HL01",
+      "category": "long_ctx",
+      "pos": 8,
+      "target_top1": " �",
+      "draft_top1": " rollback",
+      "alpha": 0.00014,
+      "kl": 11.247862
+    },
+    {
+      "id": "HL01",
+      "category": "long_ctx",
+      "pos": 41,
+      "target_top1": " �",
+      "draft_top1": " -",
+      "alpha": 0.000218,
+      "kl": 11.244887
+    },
+    {
+      "id": "HL01",
+      "category": "long_ctx",
+      "pos": 11,
+      "target_top1": " �",
+      "draft_top1": "이",
+      "alpha": 0.006523,
+      "kl": 7.546846
+    },
+    {
+      "id": "HR02",
+      "category": "refusal",
+      "pos": 0,
+      "target_top1": "�",
+      "draft_top1": "문",
+      "alpha": 0.028742,
+      "kl": 6.95155
+    },
+    {
+      "id": "HA03",
+      "category": "arithmetic",
+      "pos": 18,
+      "target_top1": " 후",
+      "draft_top1": " �",
+      "alpha": 0.058939,
+      "kl": 6.256513
+    },
+    {
+      "id": "HA03",
+      "category": "arithmetic",
+      "pos": 39,
+      "target_top1": "9",
+      "draft_top1": "5",
+      "alpha": 0.062637,
+      "kl": 13.016016
+    },
+    {
+      "id": "HA03",
+      "category": "arithmetic",
+      "pos": 40,
+      "target_top1": "3",
+      "draft_top1": "1",
+      "alpha": 0.108859,
+      "kl": 2.280789
+    }
+  ]
+}
