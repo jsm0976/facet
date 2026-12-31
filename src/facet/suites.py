@@ -39,6 +39,11 @@ BUILTIN_SUITES: dict[str, dict[str, str]] = {
         "kind": "diagnostic",
         "description": "30-prompt code correctness suite (Python, SQL, regex, algorithms).",
     },
+    "tool_v1": {
+        "filename": "tool_diagnostic_v1.jsonl",
+        "kind": "diagnostic",
+        "description": "30-prompt bilingual Agent Tool-Calling suite (5 schema failure modes).",
+    },
     "calib_ko": {
         "filename": "calib_ko_128.jsonl",
         "kind": "calibration",

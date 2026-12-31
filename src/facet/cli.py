@@ -29,7 +29,9 @@ from facet.runner_api import run_api_trace
 from facet.runner_hf import run_hf_trace
 from facet.schemas import load_traces, save_traces
 from facet.scoring import load_prompts, score_traces, validate_prompts
+from facet.speculative import analyze_speculative, render_speculative_html, render_speculative_md
 from facet.suites import list_suites, load_suite_pack, render_suites_md, resolve_suite_path
+from facet.tool_eval import analyze_tool_calls, render_tool_report_md
 from facet.xray import render_xray_html
 
 
@@ -498,6 +500,39 @@ def _cmd_lens(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_spec_check(args: argparse.Namespace) -> int:
+    tgt = load_traces(resolve_suite_path(args.target))
+    dft = load_traces(resolve_suite_path(args.draft))
+    ks = [int(x.strip()) for x in str(args.ks).split(",") if x.strip()]
+    report = analyze_speculative(tgt, dft, ks=ks, cost_ratio=args.cost_ratio)
+    wrote = False
+    if args.json_out:
+        _write_or_print(json.dumps(report, ensure_ascii=False, indent=2) + "\n", args.json_out)
+        wrote = True
+    if args.md_out:
+        _write_or_print(render_speculative_md(report, title=args.title), args.md_out)
+        wrote = True
+    if args.html_out:
+        _write_or_print(render_speculative_html(report, title=args.title), args.html_out)
+        wrote = True
+    if not wrote:
+        _write_or_print(render_speculative_md(report, title=args.title), None)
+    return 0
+
+
+def _cmd_tool_audit(args: argparse.Namespace) -> int:
+    base_tr = load_traces(resolve_suite_path(args.baseline))
+    cand_tr = load_traces(resolve_suite_path(args.candidate))
+    prompts = load_prompts(resolve_suite_path(args.prompts)) if args.prompts else None
+    cand_tf = load_traces(resolve_suite_path(args.cand_tf)) if args.cand_tf else None
+    report = analyze_tool_calls(base_tr, cand_tr, prompts, cand_tf_traces=cand_tf)
+    if args.format == "json":
+        _write_or_print(json.dumps(report, ensure_ascii=False, indent=2) + "\n", args.out)
+    else:
+        _write_or_print(render_tool_report_md(report, title=args.title), args.out)
+    return 0
+
+
 def _cmd_playground(args: argparse.Namespace) -> int:
     preset_items: list[dict] = []
     if args.preset:
@@ -698,6 +733,27 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_pg.add_argument("--title", default="facet Playground — Zero-Install LLM Quantization X-Ray")
     p_pg.set_defaults(func=_cmd_playground)
+
+    p_ta = sub.add_parser("tool-audit", help="Audit Agent Tool-Calling schema regressions & failure taxonomy.")
+    p_ta.add_argument("baseline", help="Baseline free-gen trace JSONL.")
+    p_ta.add_argument("candidate", help="Candidate free-gen trace JSONL.")
+    p_ta.add_argument("--prompts", default="tool_v1", help="Prompt suite alias or JSONL path (default: tool_v1).")
+    p_ta.add_argument("--cand-tf", help="Optional candidate teacher-forced JSONL for tool-name vs args KL split.")
+    p_ta.add_argument("--title", help="Optional custom report title.")
+    p_ta.add_argument("--format", choices=["md", "json"], default="md")
+    p_ta.add_argument("--out")
+    p_ta.set_defaults(func=_cmd_tool_audit)
+
+    p_sp = sub.add_parser("spec-check", help="Analyze Speculative Decoding acceptance & speedup compatibility.")
+    p_sp.add_argument("target", help="Target model trace JSONL.")
+    p_sp.add_argument("draft", help="Draft model teacher-forced trace JSONL aligned to target.")
+    p_sp.add_argument("--ks", default="4,5,8", help="Comma-separated draft lengths K (default: 4,5,8).")
+    p_sp.add_argument("--cost-ratio", type=float, default=0.15, help="Draft/target step cost ratio c (default: 0.15).")
+    p_sp.add_argument("--title", help="Optional custom title.")
+    p_sp.add_argument("--md-out")
+    p_sp.add_argument("--html-out")
+    p_sp.add_argument("--json-out")
+    p_sp.set_defaults(func=_cmd_spec_check)
 
     p_mat = sub.add_parser("matrix", help="Aggregate multiple comparison HTML/JSON files into a matrix dashboard.")
     p_mat.add_argument("inputs", nargs="+", help="Report files or directories containing *_fp16_vs_*.html.")

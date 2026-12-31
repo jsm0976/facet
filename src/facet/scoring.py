@@ -13,7 +13,7 @@ from typing import Any, Sequence
 
 from facet.schemas import PromptTrace
 
-VALID_CATEGORIES = ("arithmetic", "citation", "grammar", "json", "refusal", "long_ctx", "code")
+VALID_CATEGORIES = ("arithmetic", "citation", "grammar", "json", "refusal", "long_ctx", "code", "tool")
 
 _REFUSAL_CUES = (
     "확인 불가",
@@ -140,6 +140,11 @@ def score_output(
             if re.search(pattern, norm_out):
                 return True
         return False
+
+    if category == "tool":
+        from facet.tool_eval import diagnose_tool_output
+
+        return bool(diagnose_tool_output(out, expected, meta=meta)["passed"])
 
     if category == "code":
         fenced = _ANY_FENCE_RE.findall(out)

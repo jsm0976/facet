@@ -39,6 +39,7 @@ Full version-by-version tables, methodology, and raw reports live in [`docs/benc
 | **Official `GGUF Q8_0` beats `bitsandbytes LLM.int8()`** | `EXAONE-2.4B`: `0.0040` vs `0.0168` (**`4.2×` lower KL**) · `Qwen2.5-3B`: `0.0369` vs `0.1801` (**`4.9×`**) · `Qwen2.5-7B` (same-source): `0.0271` vs `0.0549` (**`2.0×` lower KL, `3.0×` fewer flips, `-1,386 MB` VRAM**). |
 | **Projection-level FP16 beats full-block recovery** | `EXAONE-2.4B` `first_4:down_proj,o_proj` (`+331 MB`, **`-65%` VRAM** vs full `first_4`) beats full `first_4` on `p95` (`0.4164` vs `0.4571`), `Max` (`4.16` vs `4.33`), and flips (`89` vs `92`). `Qwen2.5-3B` `first_4:attn,last_4:attn` recovers `82%` of full `first_4` in `+103 MB`. |
 | **Reasoning `<think>` collapse (`Qwen3-1.7B`)** | Naive `kv_int4` collapses the 4th family on `ko_v2` (**`12.6351` KL, `92.58%` flip, `0.0%` Acc**); KIVI+Sink cuts KL **`-99.67%` → `0.0415`**. Under `int8`/`nf4`/KIVI, Korean KL concentrates inside `<think>` (**`43.11×` / `122.29×` / `157.00×`** vs final answer, first flip at `6.0%`–`13.4%`). |
+| **Agent Tool-Calling collapse (`tool_v1`, 30q)** | Under `NF4`, **argument KL is `2.8×–40.3×` higher** than tool-name KL (`Llama-3.2-3B` `0.1170` vs `0.0029`, `Qwen2.5-3B` `0.0643` vs `0.0064`). Naive `kv_int4` kills `Qwen2.5-3B` (`76.7% → 0.0%`, `27/30 invalid_json`, `p=0.0000`); KIVI+Sink restores **`76.7%` (`0` regressions)**. |
 | **Logit-Lens origin layer differs by architecture** | On `Qwen2.5-3B` `kv_int4`, all 6 top flips start at **`L0.0 / 35` (`early` band KL `5.5801`)**; `Qwen3-1.7B` `nf4` at **`L1.5 / 27`** (`5.6%`). On `EXAONE-3.5-2.4B` `nf4`, flips originate late (**`L19.5 / 29`, `67.2%`**, `early 0.0604 → late 0.4730`). |
 | **Layer bottleneck flips with scale** | On 2–3B models, **`first_4`** dominates `NF4` recovery (`EXAONE-2.4B` `66.3%`, `Qwen2.5-3B` `52.8%`, `Llama-3.2-3B` `73.4%`); on `Qwen2.5-7B`, it flips to **`last_4` (`49.6%`)**. |
 
@@ -123,6 +124,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 | `facet reasoning` | Separate `<think>` vs final-answer KL/flip asymmetry and detect unclosed CoT loops. |
 | `facet lens` | Token-level Logit-Lens layer attribution (`L0..L-1` KL & probability SVG curves). |
 | `facet playground` | Generate a 100% client-side, zero-install HTML quantization X-ray playground. |
+| `facet tool-audit` | Audit Agent Tool-Calling schema regressions (`invalid_json`, `wrong_arg_type`, KL split). |
 | `facet layer-scan` | GPU sensitivity scan (`--preset blocks|projections`) measuring static VRAM & KL drop. |
 | `facet recommend` | Budget-constrained Pareto `--keep-fp16` & `llama.cpp --override-tensor` recommender. |
 | `facet recovery` | Compare uniform vs mixed-precision / KV-cache recovery runs (`label=tf[,free]`). |
@@ -133,6 +135,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 ## Release History
 
+- **`v2.1.0`**: Agent Tool-Calling collapse suite (`tool_v1`, 30q, 12th bundled suite) + `facet tool-audit` (9-mode schema failure taxonomy, tool-name vs arguments KL split, exact McNemar test) verified across `Qwen2.5-3B`, native `EXAONE-3.5-2.4B`, and `Llama-3.2-3B`.
 - **`v2.0.1`**: Multi-preset Browser Playground (`--preset`, 3 real GPU presets + synthetic sample, `kv_cache` label & `P0` KIVI diagnosis fix), `token_id`-keyed Logit-Lens KL + clean flip target selection, README screenshots, and engineering write-up.
 - **`v2.0.0`**: Zero-install client-side Browser Playground (`facet playground`, 100% local drag-and-drop KL/JS, bootstrap CI, flip taxonomy, `<think>` split, live CI Gate simulator & Logit-Lens tab), live GitHub Pages demos, `v2` reusable Action tag.
 - **`v1.3.0`**: Token-level Logit-Lens layer attribution (`facet lens`, inline SVG KL & probability curves, final-layer RMSNorm sanity check) across `Qwen3-1.7B`, `Qwen2.5-3B` (`NF4`/`kv_int4`), and native `EXAONE-3.5-2.4B`.

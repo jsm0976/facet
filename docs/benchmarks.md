@@ -273,3 +273,21 @@ Full reports & upgraded multi-preset playground (`651.9 KB`, 4 presets): [`../re
 | --- | --- | ---: | ---: | --- | --- | ---: | --- |
 | `Qwen2.5-3B-Instruct` | `nf4` | 36 | **`L2.67 / 35`** (`7.6%`) | `early` (`6 / 0 / 0`) | `0.4938 / 0.7179 / 1.6428` | `0.125` | `HC01` `5` → `2` (`6.0137` KL, **`L0`**) |
 | `Qwen3-1.7B` | `nf4` | 28 | **`L1.33 / 27`** (`4.9%`) | `early` (`6 / 0 / 0`) | `0.2656 / 0.7689 / 4.1553` | `0.125` | `HR01` ` free` → ` the` (`15.0434` KL, **`L0`**) |
+
+---
+
+## `v2.1.0` — Agent Tool-Calling Collapse Suite (`tool_v1`, 30q)
+
+Full reports: [`../results/v2.10/`](../results/v2.10/). Bilingual 30-prompt schema-strict suite (`single_call`, `type_strict`, `korean_args`, `disambiguation`, `no_tool_refusal`, `max_new_tokens=96`).
+
+| Model | Config | Mean KL | Top-1 Flip | Tool Pass Rate (`n=30`) | Exact McNemar | Tool Name KL vs Args KL | Peak VRAM |
+| --- | --- | ---: | ---: | ---: | --- | --- | ---: |
+| `Qwen2.5-3B-Instruct` | `int8` | 0.0079 | 0.56% (4) | 76.7% → **83.3%** (`+6.67 pp`) | `p = 0.5000` (`0 / 2`) | `0.0081` vs `0.0078` | 3,412 MB |
+| `Qwen2.5-3B-Instruct` | `nf4` | 0.0447 | 1.39% (10) | 76.7% → **83.3%** (`+6.67 pp`) | `p = 0.5000` (`0 / 2`) | `0.0064` vs **`0.0643` (`10.0×`)** | **2,122 MB** |
+| `Qwen2.5-3B-Instruct` | **`fp16+kv_int4`** | **6.6106** | **52.51%** (377) | **76.7% → 0.0%** (`-76.67 pp`, `invalid_json: 1→27`) | **`p = 0.0000`** (`23 / 0`) | `5.7311` vs `7.0578` | 5,980 MB |
+| `Qwen2.5-3B-Instruct` | **`fp16+kv_int4_kivi_sink`** | **0.0242** (`-99.6%`) | **0.42%** (3) | 76.7% → **76.7%** (`+0.00 pp`) | `p = 1.0000` (`0 / 0`) | `0.0002` vs **`0.0364` (`182×`)** | 5,980 MB |
+| `EXAONE-3.5-2.4B` (native) | `int8` | **0.0008** | **0.00%** (0) | 86.7% → **83.3%** | — | — | 3,281 MB |
+| `EXAONE-3.5-2.4B` (native) | `nf4` | **0.0049** | **0.34%** (3) | 86.7% → **83.3%** (`-3.33 pp`) | `p = 1.0000` (`1 / 0`) | `0.0024` vs **`0.0067` (`2.8×`)** | **2,275 MB** |
+| `Llama-3.2-3B-Instruct` | `nf4` | 0.0807 | 3.26% (25) | 63.3% → 63.3% (`+0.00 pp`) | `p = 1.0000` (`1 / 1`) | `0.0029` vs **`0.1170` (`40.3×`)** | **2,338 MB** |
+
+- **Takeaway:** Under `NF4`, quantization breaks **argument extraction far more than tool selection** across all 3 families (`EXAONE` `2.8×`, `Qwen2.5-3B` `10.0×`, `Llama-3.2-3B` `40.3×`). Naive `kv_int4` wipes out `Qwen2.5-3B` tool calling (`76.7% → 0.0%`, `27/30 invalid_json`, `p = 0.0000`), while `KIVI+Sink` restores it (`0.0242` KL, `0` regressions). On `korean_args`, `EXAONE-3.5-2.4B` leads (`83.3%`) vs `Qwen2.5-3B` (`50.0%`) and `Llama-3.2-3B` (`33.3%`).

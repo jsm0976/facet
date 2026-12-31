@@ -21,10 +21,19 @@ from facet.runner_api import run_api_trace
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output, score_traces, validate_prompts
 from facet.stats import bootstrap_ci, mcnemar_exact, paired_accuracy_test, paired_bootstrap_test
+from facet.speculative import (
+    analyze_speculative,
+    estimated_speedup,
+    expected_tokens_per_step,
+    render_speculative_html,
+    render_speculative_md,
+    token_acceptance,
+)
 from facet.suites import BUILTIN_SUITES, list_suites, load_suite_pack, render_suites_md, resolve_suite_path
+from facet.tool_eval import analyze_tool_calls, diagnose_tool_output, parse_tool_call, render_tool_report_md
 from facet.xray import render_xray_html
 
-__version__ = "2.0.1"
+__version__ = "2.1.0"
 
 __all__ = [
     "BUILTIN_SUITES",
@@ -33,14 +42,19 @@ __all__ = [
     "TokenStep",
     "__version__",
     "analyze_reasoning",
+    "analyze_speculative",
+    "analyze_tool_calls",
     "build_matrix",
     "classify_flip",
     "compare_runs",
     "compare_token",
     "diagnose_comparison",
+    "diagnose_tool_output",
     "entropy",
+    "estimated_speedup",
     "evaluate_gate",
     "expand_skip_groups",
+    "expected_tokens_per_step",
     "js_divergence",
     "kl_divergence",
     "list_suites",
@@ -50,6 +64,7 @@ __all__ = [
     "mcnemar_exact",
     "paired_accuracy_test",
     "paired_bootstrap_test",
+    "parse_tool_call",
     "bootstrap_ci",
     "recommend_mixed_precision",
     "render_audit_summary_md",
@@ -64,7 +79,10 @@ __all__ = [
     "render_recommend_md",
     "render_recovery_report_md",
     "render_reasoning_md",
+    "render_speculative_html",
+    "render_speculative_md",
     "render_suites_md",
+    "render_tool_report_md",
     "render_xray_html",
     "resolve_suite_path",
     "run_api_trace",
@@ -76,5 +94,6 @@ __all__ = [
     "split_reasoning_tokens",
     "summarize_layer_sensitivity",
     "summarize_lens_origins",
+    "token_acceptance",
     "validate_prompts",
 ]
