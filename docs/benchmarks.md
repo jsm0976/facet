@@ -309,3 +309,19 @@ Full reports & inline SVG dashboards: [`../results/v2.20/`](../results/v2.20/). 
 | **`EXAONE-2.4B (fp16)` → `7.8B (nf4)`** (native) | 646 | **`90.75%`** | **92.26%** | **0.3910** | 0.30 | `K=5` (`1.91×`) | `citation` (`67.21%`) | `json` (**`99.21%`**) |
 
 - **Takeaway:** Naive `kv_int4` makes self-speculative decoding **slower than baseline (`0.61×`, `α=18.37%`)**; `KIVI+Sink` flips it to **`2.58×` (`α=96.13%`)**. Across sizes, **Korean `grammar` is the speculative bottleneck** (`40.4%–52.4%` for Qwen2.5 drafts), whereas **`json` reaches `90.6%–99.2%`**. At realistic step cost ratio, **`Qwen2.5-0.5B` (`2.59×` at `c=0.08`) beats `3B` (`1.87×` at `c=0.25`)** as a draft for `7B`.
+
+---
+
+## `v2.3.0` — MoE Router Collapse & Expert Flip Analyzer (`facet moe-scan`)
+
+Full reports & per-layer SVG dashboards: [`../results/v2.30/`](../results/v2.30/). Model: `ibm-granite/granite-3.1-1b-a400m-instruct` (`GraniteMoeForCausalLM`, 24 layers, 32 experts, top-8, `en_v2` 18q = 500 output tokens, **12,000 router decisions** per config).
+
+| Config | Top-1 Expert Flip | Top-8 Jaccard | Mean Router KL | Entropy Δ | Output Token KL (Flip) | Worst Layer | VRAM (FP16 → Config) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| `int8` (BnB attn only) | `2.93%` (`351/12000`) | 98.26% | `0.000158` | `-0.000038` | `0.0044` (`2.40%`) | `L5` (`4.40%`) | `2545.6 → 4803.9` MB |
+| `nf4` (BnB attn only) | **`11.97%`** (`1436/12000`) | 92.54% | `0.003434` | `+0.005396` | `0.0896` (`12.00%`) | `L15` (`17.80%`) | `2545.6 → 4769.0` MB |
+| `nf4+experts_int4+protect_routers` | **`14.88%`** (`1785/12000`) | 90.77% | `0.005417` | `+0.008185` | `0.1433` (`13.20%`) | `L15` (`22.00%`) | `2545.6 → 4769.0` MB |
+| `nf4+experts_int4+router_int4` | **`18.97%`** (`2276/12000`) | 89.26% | `0.007473` | `+0.007124` | `0.1413` (`12.80%`) | **`L15` (`30.00%`)** | `2545.6 → 4769.0` MB |
+
+- **Takeaway 1 (Quantization Quirk in `transformers 5.x`):** Fused 3D expert tensors (`48` tensors, `1,207,959,552` params) and `TopKRouter` modules (`24` modules, `786,432` params) are not `nn.Linear`, so standard `BitsAndBytesConfig` only quantized `96` attention linear layers and **increased VRAM (`2.55 GB → 4.77 GB`)** due to unquantized fused experts being loaded outside FP16!
+- **Takeaway 2 (Expert Flip Amplification):** Even before quantizing experts/routers, attention-only `NF4` flips **`11.97%`** of Top-1 expert choices (`4.1×` higher than `INT8` `2.93%`). Quantizing fused experts (`int4`) pushes flips to **`14.88%`**, and quantizing routers too pushes it to **`18.97%`** (**`30.00%` at `L15`**), while top-8 averaging cushions Jaccard (`89.26%`) and output token KL (`0.1413`).

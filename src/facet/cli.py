@@ -23,6 +23,7 @@ from facet.layer_scan import (
 )
 from facet.logit_lens import render_lens_html, render_lens_md, run_logit_lens_hf
 from facet.matrix import _load_comparison, _parse_score_md, build_matrix, render_matrix_html, render_matrix_md
+from facet.moe import render_moe_html, render_moe_md, run_moe_router_scan_hf
 from facet.playground import render_playground_html
 from facet.reasoning import analyze_reasoning, render_reasoning_md
 from facet.runner_api import run_api_trace
@@ -500,6 +501,39 @@ def _cmd_lens(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_moe_scan(args: argparse.Namespace) -> int:
+    if args.from_json:
+        report = json.loads(Path(args.from_json).read_text(encoding="utf-8-sig"))
+    else:
+        if not args.model or not args.prompts:
+            raise SystemExit("facet moe-scan requires either --from-json or (--model and --prompts).")
+        report = run_moe_router_scan_hf(
+            args.model,
+            resolve_suite_path(args.prompts),
+            precision=args.precision,
+            protect_routers=args.protect_routers,
+            router_quant=args.router_quant,
+            experts_quant=args.experts_quant,
+            max_prompts=args.max_prompts,
+            max_new_tokens=args.max_new_tokens,
+            use_chat_template=not args.no_chat_template,
+            trust_remote_code=args.trust_remote_code,
+        )
+    wrote = False
+    if args.json_out:
+        _write_or_print(json.dumps(report, ensure_ascii=False, indent=2) + "\n", args.json_out)
+        wrote = True
+    if args.md_out:
+        _write_or_print(render_moe_md(report, title=args.title), args.md_out)
+        wrote = True
+    if args.html_out:
+        _write_or_print(render_moe_html(report, title=args.title), args.html_out)
+        wrote = True
+    if not wrote:
+        _write_or_print(render_moe_md(report, title=args.title), None)
+    return 0
+
+
 def _cmd_spec_check(args: argparse.Namespace) -> int:
     tgt = load_traces(resolve_suite_path(args.target))
     dft = load_traces(resolve_suite_path(args.draft))
@@ -743,6 +777,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_ta.add_argument("--format", choices=["md", "json"], default="md")
     p_ta.add_argument("--out")
     p_ta.set_defaults(func=_cmd_tool_audit)
+
+    p_moe = sub.add_parser("moe-scan", help="Scan MoE router collapse, expert flip rates & Top-k Jaccard stability.")
+    p_moe.add_argument("--from-json", help="Offline mode: render MD/HTML from an existing moe-scan JSON report.")
+    p_moe.add_argument("--model", help="HuggingFace MoE model ID (e.g. ibm-granite/granite-3.1-1b-a400m-instruct).")
+    p_moe.add_argument("--prompts", help="Prompt suite alias or JSONL path (e.g. en_v2).")
+    p_moe.add_argument("--precision", choices=["fp16", "bf16", "int8", "nf4"], default="nf4")
+    p_moe.add_argument("--protect-routers", action="store_true", help="Keep router weights in FP16.")
+    p_moe.add_argument("--router-quant", choices=["none", "int8", "int4"], default="none", help="Fake-quantize TopKRouter weights (group-128).")
+    p_moe.add_argument("--experts-quant", choices=["none", "int8", "int4"], default="none", help="Fake-quantize fused 3D expert tensors (group-128).")
+    p_moe.add_argument("--max-prompts", type=int, default=18)
+    p_moe.add_argument("--max-new-tokens", type=int, default=32)
+    p_moe.add_argument("--no-chat-template", action="store_true")
+    p_moe.add_argument("--trust-remote-code", action="store_true")
+    p_moe.add_argument("--title", help="Optional custom title.")
+    p_moe.add_argument("--json-out")
+    p_moe.add_argument("--md-out")
+    p_moe.add_argument("--html-out")
+    p_moe.set_defaults(func=_cmd_moe_scan)
 
     p_sp = sub.add_parser("spec-check", help="Analyze Speculative Decoding acceptance & speedup compatibility.")
     p_sp.add_argument("target", help="Target model trace JSONL.")

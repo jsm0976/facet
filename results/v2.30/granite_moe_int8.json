@@ -1,0 +1,292 @@
+{
+  "model": "ibm-granite/granite-3.1-1b-a400m-instruct",
+  "architecture": "GraniteMoeForCausalLM",
+  "precision": "int8",
+  "config_label": "int8",
+  "prompts_scanned": 18,
+  "summary": {
+    "num_experts": 32,
+    "top_k": 8,
+    "num_layers_scanned": 24,
+    "total_router_decisions": 12000,
+    "mean_top1_flip_rate": 0.02925,
+    "total_top1_flips": 351,
+    "mean_topk_jaccard": 0.982578,
+    "mean_router_kl": 0.000158,
+    "mean_entropy_delta": -3.8e-05,
+    "worst_layer": {
+      "layer": 5,
+      "tokens": 500,
+      "top1_flips": 22,
+      "top1_flip_rate": 0.044,
+      "mean_topk_jaccard": 0.982667,
+      "mean_router_kl": 0.00024,
+      "max_router_kl": 0.001553,
+      "mean_entropy_delta": -0.000107
+    },
+    "router_fragile": false,
+    "by_layer": [
+      {
+        "layer": 0,
+        "tokens": 500,
+        "top1_flips": 4,
+        "top1_flip_rate": 0.008,
+        "mean_topk_jaccard": 0.992444,
+        "mean_router_kl": 0.000104,
+        "max_router_kl": 0.00144,
+        "mean_entropy_delta": -0.001221
+      },
+      {
+        "layer": 1,
+        "tokens": 500,
+        "top1_flips": 0,
+        "top1_flip_rate": 0.0,
+        "mean_topk_jaccard": 0.991111,
+        "mean_router_kl": 8e-05,
+        "max_router_kl": 0.000918,
+        "mean_entropy_delta": 0.000952
+      },
+      {
+        "layer": 2,
+        "tokens": 500,
+        "top1_flips": 10,
+        "top1_flip_rate": 0.02,
+        "mean_topk_jaccard": 0.992889,
+        "mean_router_kl": 9.6e-05,
+        "max_router_kl": 0.000721,
+        "mean_entropy_delta": -0.001367
+      },
+      {
+        "layer": 3,
+        "tokens": 500,
+        "top1_flips": 8,
+        "top1_flip_rate": 0.016,
+        "mean_topk_jaccard": 0.984,
+        "mean_router_kl": 0.0001,
+        "max_router_kl": 0.001548,
+        "mean_entropy_delta": -0.000613
+      },
+      {
+        "layer": 4,
+        "tokens": 500,
+        "top1_flips": 17,
+        "top1_flip_rate": 0.034,
+        "mean_topk_jaccard": 0.987556,
+        "mean_router_kl": 9.7e-05,
+        "max_router_kl": 0.001683,
+        "mean_entropy_delta": -0.000317
+      },
+      {
+        "layer": 5,
+        "tokens": 500,
+        "top1_flips": 22,
+        "top1_flip_rate": 0.044,
+        "mean_topk_jaccard": 0.982667,
+        "mean_router_kl": 0.00024,
+        "max_router_kl": 0.001553,
+        "mean_entropy_delta": -0.000107
+      },
+      {
+        "layer": 6,
+        "tokens": 500,
+        "top1_flips": 8,
+        "top1_flip_rate": 0.016,
+        "mean_topk_jaccard": 0.988889,
+        "mean_router_kl": 0.000183,
+        "max_router_kl": 0.002182,
+        "mean_entropy_delta": -0.002749
+      },
+      {
+        "layer": 7,
+        "tokens": 500,
+        "top1_flips": 22,
+        "top1_flip_rate": 0.044,
+        "mean_topk_jaccard": 0.98,
+        "mean_router_kl": 0.000128,
+        "max_router_kl": 0.001588,
+        "mean_entropy_delta": 0.000282
+      },
+      {
+        "layer": 8,
+        "tokens": 500,
+        "top1_flips": 11,
+        "top1_flip_rate": 0.022,
+        "mean_topk_jaccard": 0.975556,
+        "mean_router_kl": 0.000186,
+        "max_router_kl": 0.003482,
+        "mean_entropy_delta": -1.2e-05
+      },
+      {
+        "layer": 9,
+        "tokens": 500,
+        "top1_flips": 17,
+        "top1_flip_rate": 0.034,
+        "mean_topk_jaccard": 0.982667,
+        "mean_router_kl": 0.000168,
+        "max_router_kl": 0.001889,
+        "mean_entropy_delta": -0.00012
+      },
+      {
+        "layer": 10,
+        "tokens": 500,
+        "top1_flips": 8,
+        "top1_flip_rate": 0.016,
+        "mean_topk_jaccard": 0.978667,
+        "mean_router_kl": 0.000149,
+        "max_router_kl": 0.00187,
+        "mean_entropy_delta": -0.001376
+      },
+      {
+        "layer": 11,
+        "tokens": 500,
+        "top1_flips": 15,
+        "top1_flip_rate": 0.03,
+        "mean_topk_jaccard": 0.984,
+        "mean_router_kl": 0.000136,
+        "max_router_kl": 0.001209,
+        "mean_entropy_delta": -0.000797
+      },
+      {
+        "layer": 12,
+        "tokens": 500,
+        "top1_flips": 19,
+        "top1_flip_rate": 0.038,
+        "mean_topk_jaccard": 0.983556,
+        "mean_router_kl": 0.000144,
+        "max_router_kl": 0.001332,
+        "mean_entropy_delta": 0.000335
+      },
+      {
+        "layer": 13,
+        "tokens": 500,
+        "top1_flips": 17,
+        "top1_flip_rate": 0.034,
+        "mean_topk_jaccard": 0.983556,
+        "mean_router_kl": 0.000133,
+        "max_router_kl": 0.001106,
+        "mean_entropy_delta": -4e-06
+      },
+      {
+        "layer": 14,
+        "tokens": 500,
+        "top1_flips": 18,
+        "top1_flip_rate": 0.036,
+        "mean_topk_jaccard": 0.985778,
+        "mean_router_kl": 0.000136,
+        "max_router_kl": 0.004304,
+        "mean_entropy_delta": -0.000936
+      },
+      {
+        "layer": 15,
+        "tokens": 500,
+        "top1_flips": 21,
+        "top1_flip_rate": 0.042,
+        "mean_topk_jaccard": 0.984178,
+        "mean_router_kl": 0.000146,
+        "max_router_kl": 0.009657,
+        "mean_entropy_delta": -0.000366
+      },
+      {
+        "layer": 16,
+        "tokens": 500,
+        "top1_flips": 20,
+        "top1_flip_rate": 0.04,
+        "mean_topk_jaccard": 0.984089,
+        "mean_router_kl": 0.00017,
+        "max_router_kl": 0.017345,
+        "mean_entropy_delta": 0.000398
+      },
+      {
+        "layer": 17,
+        "tokens": 500,
+        "top1_flips": 15,
+        "top1_flip_rate": 0.03,
+        "mean_topk_jaccard": 0.982667,
+        "mean_router_kl": 0.000184,
+        "max_router_kl": 0.009855,
+        "mean_entropy_delta": 0.001587
+      },
+      {
+        "layer": 18,
+        "tokens": 500,
+        "top1_flips": 13,
+        "top1_flip_rate": 0.026,
+        "mean_topk_jaccard": 0.981778,
+        "mean_router_kl": 0.000193,
+        "max_router_kl": 0.00952,
+        "mean_entropy_delta": 0.001966
+      },
+      {
+        "layer": 19,
+        "tokens": 500,
+        "top1_flips": 15,
+        "top1_flip_rate": 0.03,
+        "mean_topk_jaccard": 0.98,
+        "mean_router_kl": 0.000208,
+        "max_router_kl": 0.005424,
+        "mean_entropy_delta": 0.001105
+      },
+      {
+        "layer": 20,
+        "tokens": 500,
+        "top1_flips": 17,
+        "top1_flip_rate": 0.034,
+        "mean_topk_jaccard": 0.974756,
+        "mean_router_kl": 0.000211,
+        "max_router_kl": 0.006887,
+        "mean_entropy_delta": 0.000101
+      },
+      {
+        "layer": 21,
+        "tokens": 500,
+        "top1_flips": 20,
+        "top1_flip_rate": 0.04,
+        "mean_topk_jaccard": 0.970844,
+        "mean_router_kl": 0.000208,
+        "max_router_kl": 0.004124,
+        "mean_entropy_delta": 0.000881
+      },
+      {
+        "layer": 22,
+        "tokens": 500,
+        "top1_flips": 19,
+        "top1_flip_rate": 0.038,
+        "mean_topk_jaccard": 0.973778,
+        "mean_router_kl": 0.000197,
+        "max_router_kl": 0.002181,
+        "mean_entropy_delta": 0.000934
+      },
+      {
+        "layer": 23,
+        "tokens": 500,
+        "top1_flips": 15,
+        "top1_flip_rate": 0.03,
+        "mean_topk_jaccard": 0.976444,
+        "mean_router_kl": 0.000193,
+        "max_router_kl": 0.003768,
+        "mean_entropy_delta": 0.000525
+      }
+    ]
+  },
+  "output_metrics": {
+    "total_tokens": 500,
+    "mean_kl": 0.004371,
+    "top1_flips": 12,
+    "top1_flip_rate": 0.024
+  },
+  "inventory": {
+    "base_vram_mb": 2545.6,
+    "cand_vram_mb": 4803.9,
+    "quantized_linear_count": 96,
+    "router_module_count": 24,
+    "router_param_count": 786432,
+    "router_modules_protected": 0,
+    "bnb_skip_modules": [],
+    "protect_routers": false,
+    "router_quant": "none",
+    "expert_tensor_count": 48,
+    "expert_param_count": 1207959552,
+    "experts_quant": "none",
+    "note": "In transformers 5.x, fused 3D MoE experts and TopKRouter modules are not nn.Linear, so standard BitsAndBytes only quantized attention/shared linear layers while keeping experts and routers in FP16."
+  }
+}

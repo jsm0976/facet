@@ -1,0 +1,292 @@
+{
+  "model": "ibm-granite/granite-3.1-1b-a400m-instruct",
+  "architecture": "GraniteMoeForCausalLM",
+  "precision": "nf4",
+  "config_label": "nf4+experts_int4+router_int4",
+  "prompts_scanned": 18,
+  "summary": {
+    "num_experts": 32,
+    "top_k": 8,
+    "num_layers_scanned": 24,
+    "total_router_decisions": 12000,
+    "mean_top1_flip_rate": 0.189667,
+    "total_top1_flips": 2276,
+    "mean_topk_jaccard": 0.892609,
+    "mean_router_kl": 0.007473,
+    "mean_entropy_delta": 0.007124,
+    "worst_layer": {
+      "layer": 15,
+      "tokens": 500,
+      "top1_flips": 150,
+      "top1_flip_rate": 0.3,
+      "mean_topk_jaccard": 0.919467,
+      "mean_router_kl": 0.006226,
+      "max_router_kl": 0.027669,
+      "mean_entropy_delta": 0.006395
+    },
+    "router_fragile": true,
+    "by_layer": [
+      {
+        "layer": 0,
+        "tokens": 500,
+        "top1_flips": 31,
+        "top1_flip_rate": 0.062,
+        "mean_topk_jaccard": 0.931556,
+        "mean_router_kl": 0.004645,
+        "max_router_kl": 0.02575,
+        "mean_entropy_delta": -0.009183
+      },
+      {
+        "layer": 1,
+        "tokens": 500,
+        "top1_flips": 0,
+        "top1_flip_rate": 0.0,
+        "mean_topk_jaccard": 0.932356,
+        "mean_router_kl": 0.005808,
+        "max_router_kl": 0.022076,
+        "mean_entropy_delta": 0.00122
+      },
+      {
+        "layer": 2,
+        "tokens": 500,
+        "top1_flips": 64,
+        "top1_flip_rate": 0.128,
+        "mean_topk_jaccard": 0.914845,
+        "mean_router_kl": 0.006241,
+        "max_router_kl": 0.017544,
+        "mean_entropy_delta": -0.013438
+      },
+      {
+        "layer": 3,
+        "tokens": 500,
+        "top1_flips": 47,
+        "top1_flip_rate": 0.094,
+        "mean_topk_jaccard": 0.899976,
+        "mean_router_kl": 0.007112,
+        "max_router_kl": 0.035149,
+        "mean_entropy_delta": 0.003378
+      },
+      {
+        "layer": 4,
+        "tokens": 500,
+        "top1_flips": 127,
+        "top1_flip_rate": 0.254,
+        "mean_topk_jaccard": 0.914578,
+        "mean_router_kl": 0.006644,
+        "max_router_kl": 0.020833,
+        "mean_entropy_delta": -0.008865
+      },
+      {
+        "layer": 5,
+        "tokens": 500,
+        "top1_flips": 84,
+        "top1_flip_rate": 0.168,
+        "mean_topk_jaccard": 0.890263,
+        "mean_router_kl": 0.011634,
+        "max_router_kl": 0.058101,
+        "mean_entropy_delta": 0.018054
+      },
+      {
+        "layer": 6,
+        "tokens": 500,
+        "top1_flips": 84,
+        "top1_flip_rate": 0.168,
+        "mean_topk_jaccard": 0.887709,
+        "mean_router_kl": 0.010174,
+        "max_router_kl": 0.061938,
+        "mean_entropy_delta": 0.029595
+      },
+      {
+        "layer": 7,
+        "tokens": 500,
+        "top1_flips": 118,
+        "top1_flip_rate": 0.236,
+        "mean_topk_jaccard": 0.888445,
+        "mean_router_kl": 0.007334,
+        "max_router_kl": 0.038031,
+        "mean_entropy_delta": 0.020814
+      },
+      {
+        "layer": 8,
+        "tokens": 500,
+        "top1_flips": 87,
+        "top1_flip_rate": 0.174,
+        "mean_topk_jaccard": 0.853131,
+        "mean_router_kl": 0.00918,
+        "max_router_kl": 0.050341,
+        "mean_entropy_delta": 0.012618
+      },
+      {
+        "layer": 9,
+        "tokens": 500,
+        "top1_flips": 71,
+        "top1_flip_rate": 0.142,
+        "mean_topk_jaccard": 0.882198,
+        "mean_router_kl": 0.007368,
+        "max_router_kl": 0.030876,
+        "mean_entropy_delta": 0.014605
+      },
+      {
+        "layer": 10,
+        "tokens": 500,
+        "top1_flips": 69,
+        "top1_flip_rate": 0.138,
+        "mean_topk_jaccard": 0.893374,
+        "mean_router_kl": 0.007339,
+        "max_router_kl": 0.048718,
+        "mean_entropy_delta": 0.005544
+      },
+      {
+        "layer": 11,
+        "tokens": 500,
+        "top1_flips": 115,
+        "top1_flip_rate": 0.23,
+        "mean_topk_jaccard": 0.896178,
+        "mean_router_kl": 0.006559,
+        "max_router_kl": 0.024399,
+        "mean_entropy_delta": 0.003223
+      },
+      {
+        "layer": 12,
+        "tokens": 500,
+        "top1_flips": 115,
+        "top1_flip_rate": 0.23,
+        "mean_topk_jaccard": 0.903976,
+        "mean_router_kl": 0.006944,
+        "max_router_kl": 0.047715,
+        "mean_entropy_delta": 0.007279
+      },
+      {
+        "layer": 13,
+        "tokens": 500,
+        "top1_flips": 108,
+        "top1_flip_rate": 0.216,
+        "mean_topk_jaccard": 0.903645,
+        "mean_router_kl": 0.006203,
+        "max_router_kl": 0.048683,
+        "mean_entropy_delta": 0.007086
+      },
+      {
+        "layer": 14,
+        "tokens": 500,
+        "top1_flips": 118,
+        "top1_flip_rate": 0.236,
+        "mean_topk_jaccard": 0.892307,
+        "mean_router_kl": 0.00628,
+        "max_router_kl": 0.048801,
+        "mean_entropy_delta": -0.000568
+      },
+      {
+        "layer": 15,
+        "tokens": 500,
+        "top1_flips": 150,
+        "top1_flip_rate": 0.3,
+        "mean_topk_jaccard": 0.919467,
+        "mean_router_kl": 0.006226,
+        "max_router_kl": 0.027669,
+        "mean_entropy_delta": 0.006395
+      },
+      {
+        "layer": 16,
+        "tokens": 500,
+        "top1_flips": 142,
+        "top1_flip_rate": 0.284,
+        "mean_topk_jaccard": 0.919733,
+        "mean_router_kl": 0.006038,
+        "max_router_kl": 0.037203,
+        "mean_entropy_delta": 0.011522
+      },
+      {
+        "layer": 17,
+        "tokens": 500,
+        "top1_flips": 124,
+        "top1_flip_rate": 0.248,
+        "mean_topk_jaccard": 0.899265,
+        "mean_router_kl": 0.007867,
+        "max_router_kl": 0.050498,
+        "mean_entropy_delta": 0.013343
+      },
+      {
+        "layer": 18,
+        "tokens": 500,
+        "top1_flips": 100,
+        "top1_flip_rate": 0.2,
+        "mean_topk_jaccard": 0.872776,
+        "mean_router_kl": 0.008154,
+        "max_router_kl": 0.041537,
+        "mean_entropy_delta": 0.017072
+      },
+      {
+        "layer": 19,
+        "tokens": 500,
+        "top1_flips": 123,
+        "top1_flip_rate": 0.246,
+        "mean_topk_jaccard": 0.882643,
+        "mean_router_kl": 0.008549,
+        "max_router_kl": 0.059772,
+        "mean_entropy_delta": 0.011237
+      },
+      {
+        "layer": 20,
+        "tokens": 500,
+        "top1_flips": 111,
+        "top1_flip_rate": 0.222,
+        "mean_topk_jaccard": 0.874707,
+        "mean_router_kl": 0.008727,
+        "max_router_kl": 0.048759,
+        "mean_entropy_delta": 0.011161
+      },
+      {
+        "layer": 21,
+        "tokens": 500,
+        "top1_flips": 103,
+        "top1_flip_rate": 0.206,
+        "mean_topk_jaccard": 0.847265,
+        "mean_router_kl": 0.008111,
+        "max_router_kl": 0.057581,
+        "mean_entropy_delta": 0.006395
+      },
+      {
+        "layer": 22,
+        "tokens": 500,
+        "top1_flips": 111,
+        "top1_flip_rate": 0.222,
+        "mean_topk_jaccard": 0.843014,
+        "mean_router_kl": 0.00815,
+        "max_router_kl": 0.049246,
+        "mean_entropy_delta": 0.006025
+      },
+      {
+        "layer": 23,
+        "tokens": 500,
+        "top1_flips": 74,
+        "top1_flip_rate": 0.148,
+        "mean_topk_jaccard": 0.8792,
+        "mean_router_kl": 0.008066,
+        "max_router_kl": 0.037213,
+        "mean_entropy_delta": -0.003524
+      }
+    ]
+  },
+  "output_metrics": {
+    "total_tokens": 500,
+    "mean_kl": 0.141252,
+    "top1_flips": 64,
+    "top1_flip_rate": 0.128
+  },
+  "inventory": {
+    "base_vram_mb": 2545.6,
+    "cand_vram_mb": 4769.0,
+    "quantized_linear_count": 96,
+    "router_module_count": 24,
+    "router_param_count": 786432,
+    "router_modules_protected": 0,
+    "bnb_skip_modules": [],
+    "protect_routers": false,
+    "router_quant": "int4",
+    "expert_tensor_count": 48,
+    "expert_param_count": 1207959552,
+    "experts_quant": "int4",
+    "note": ""
+  }
+}

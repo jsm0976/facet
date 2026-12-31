@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>facet MoE Scan — granite-3.1-1b-a400m-instruct (nf4+experts_int4+protect_routers)</title>
+<style>
+body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #f6f8fb; color: #16202e; }
+header { background: #fff; border-bottom: 1px solid #dce3ec; padding: 16px 24px; }
+header h1 { margin: 0 0 4px; font-size: 20px; }
+.sub { font-size: 13px; color: #5b6778; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 24px 48px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card { background: #fff; border: 1px solid #dce3ec; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.klbl { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5b6778; }
+.kval { font-size: 22px; font-weight: 700; margin-top: 3px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }
+svg { width: 100%; height: auto; display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+.mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>facet MoE Scan — granite-3.1-1b-a400m-instruct (nf4+experts_int4+protect_routers)</h1>
+  <div class="sub"><code>ibm-granite/granite-3.1-1b-a400m-instruct</code> · <code>nf4+experts_int4+protect_routers</code> · 32 experts (top-8) · 24 layers</div>
+</header>
+<div class="wrap">
+  <div class="kpis">
+    <div class="card" style="margin:0"><div class="klbl">Router Status</div><div class="kval" style="color:#dc2626">FRAGILE</div></div>
+    <div class="card" style="margin:0"><div class="klbl">Top-1 Expert Flip</div><div class="kval">14.88%</div></div>
+    <div class="card" style="margin:0"><div class="klbl">Mean Router KL</div><div class="kval">0.0054</div></div>
+    <div class="card" style="margin:0"><div class="klbl">Top-8 Jaccard</div><div class="kval">90.8%</div></div>
+    <div class="card" style="margin:0"><div class="klbl">Output Token KL</div><div class="kval">0.1433</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Per-Layer Top-1 Expert Flip Rate (%)</h3><svg id="flip-svg" viewBox="0 0 520 250"></svg></div>
+    <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Per-Layer Mean Router KL (nats)</h3><svg id="kl-svg" viewBox="0 0 520 250"></svg></div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:15px">Layer Breakdown</h3>
+    <table><thead><tr><th>Layer</th><th>Decisions</th><th>Top-1 Flip</th><th>Top-8 Jaccard</th><th>Mean KL</th><th>Max KL</th><th>Entropy Δ</th></tr></thead><tbody id="layer-body"></tbody></table>
+  </div>
+  <div class="card" style="font-size:12.5px;color:#475569">
+    <strong>Inventory:</strong> BnB linear=96 · routers=24 (786,432 params, protected=True, quant=none) · experts=48 (1,207,959,552 params, quant=int4) · VRAM 2545.6 → 4769.0 MB
+  </div>
+</div>
+<script>
+const MOE = {"model": "ibm-granite/granite-3.1-1b-a400m-instruct", "architecture": "GraniteMoeForCausalLM", "precision": "nf4", "config_label": "nf4+experts_int4+protect_routers", "prompts_scanned": 18, "summary": {"num_experts": 32, "top_k": 8, "num_layers_scanned": 24, "total_router_decisions": 12000, "mean_top1_flip_rate": 0.14875, "total_top1_flips": 1785, "mean_topk_jaccard": 0.907686, "mean_router_kl": 0.005417, "mean_entropy_delta": 0.008185, "worst_layer": {"layer": 15, "tokens": 500, "top1_flips": 110, "top1_flip_rate": 0.22, "mean_topk_jaccard": 0.939378, "mean_router_kl": 0.003808, "max_router_kl": 0.030457, "mean_entropy_delta": 0.007958}, "router_fragile": true, "by_layer": [{"layer": 0, "tokens": 500, "top1_flips": 27, "top1_flip_rate": 0.054, "mean_topk_jaccard": 0.949867, "mean_router_kl": 0.002648, "max_router_kl": 0.018732, "mean_entropy_delta": -0.001619}, {"layer": 1, "tokens": 500, "top1_flips": 0, "top1_flip_rate": 0.0, "mean_topk_jaccard": 0.948533, "mean_router_kl": 0.003053, "max_router_kl": 0.015381, "mean_entropy_delta": -0.009767}, {"layer": 2, "tokens": 500, "top1_flips": 44, "top1_flip_rate": 0.088, "mean_topk_jaccard": 0.923022, "mean_router_kl": 0.00462, "max_router_kl": 0.015534, "mean_entropy_delta": -0.005978}, {"layer": 3, "tokens": 500, "top1_flips": 38, "top1_flip_rate": 0.076, "mean_topk_jaccard": 0.917309, "mean_router_kl": 0.004712, "max_router_kl": 0.024264, "mean_entropy_delta": 0.00898}, {"layer": 4, "tokens": 500, "top1_flips": 97, "top1_flip_rate": 0.194, "mean_topk_jaccard": 0.9368, "mean_router_kl": 0.00401, "max_router_kl": 0.017418, "mean_entropy_delta": -0.000652}, {"layer": 5, "tokens": 500, "top1_flips": 80, "top1_flip_rate": 0.16, "mean_topk_jaccard": 0.9008, "mean_router_kl": 0.009407, "max_router_kl": 0.065511, "mean_entropy_delta": 0.019865}, {"layer": 6, "tokens": 500, "top1_flips": 72, "top1_flip_rate": 0.144, "mean_topk_jaccard": 0.901333, "mean_router_kl": 0.007362, "max_router_kl": 0.064039, "mean_entropy_delta": 0.02442}, {"layer": 7, "tokens": 500, "top1_flips": 92, "top1_flip_rate": 0.184, "mean_topk_jaccard": 0.908533, "mean_router_kl": 0.005295, "max_router_kl": 0.034574, "mean_entropy_delta": 0.020896}, {"layer": 8, "tokens": 500, "top1_flips": 79, "top1_flip_rate": 0.158, "mean_topk_jaccard": 0.868776, "mean_router_kl": 0.007384, "max_router_kl": 0.041954, "mean_entropy_delta": 0.010787}, {"layer": 9, "tokens": 500, "top1_flips": 64, "top1_flip_rate": 0.128, "mean_topk_jaccard": 0.893996, "mean_router_kl": 0.005554, "max_router_kl": 0.031216, "mean_entropy_delta": 0.01818}, {"layer": 10, "tokens": 500, "top1_flips": 56, "top1_flip_rate": 0.112, "mean_topk_jaccard": 0.907265, "mean_router_kl": 0.005542, "max_router_kl": 0.067447, "mean_entropy_delta": 0.009535}, {"layer": 11, "tokens": 500, "top1_flips": 93, "top1_flip_rate": 0.186, "mean_topk_jaccard": 0.9152, "mean_router_kl": 0.004731, "max_router_kl": 0.028054, "mean_entropy_delta": 0.00568}, {"layer": 12, "tokens": 500, "top1_flips": 78, "top1_flip_rate": 0.156, "mean_topk_jaccard": 0.915798, "mean_router_kl": 0.005023, "max_router_kl": 0.044923, "mean_entropy_delta": 0.009361}, {"layer": 13, "tokens": 500, "top1_flips": 80, "top1_flip_rate": 0.16, "mean_topk_jaccard": 0.919442, "mean_router_kl": 0.004363, "max_router_kl": 0.070025, "mean_entropy_delta": 0.008011}, {"layer": 14, "tokens": 500, "top1_flips": 95, "top1_flip_rate": 0.19, "mean_topk_jaccard": 0.905576, "mean_router_kl": 0.004187, "max_router_kl": 0.044209, "mean_entropy_delta": 0.000366}, {"layer": 15, "tokens": 500, "top1_flips": 110, "top1_flip_rate": 0.22, "mean_topk_jaccard": 0.939378, "mean_router_kl": 0.003808, "max_router_kl": 0.030457, "mean_entropy_delta": 0.007958}, {"layer": 16, "tokens": 500, "top1_flips": 92, "top1_flip_rate": 0.184, "mean_topk_jaccard": 0.931911, "mean_router_kl": 0.004329, "max_router_kl": 0.035723, "mean_entropy_delta": 0.012094}, {"layer": 17, "tokens": 500, "top1_flips": 94, "top1_flip_rate": 0.188, "mean_topk_jaccard": 0.912243, "mean_router_kl": 0.00557, "max_router_kl": 0.058591, "mean_entropy_delta": 0.011174}, {"layer": 18, "tokens": 500, "top1_flips": 74, "top1_flip_rate": 0.148, "mean_topk_jaccard": 0.887289, "mean_router_kl": 0.005803, "max_router_kl": 0.028885, "mean_entropy_delta": 0.012492}, {"layer": 19, "tokens": 500, "top1_flips": 91, "top1_flip_rate": 0.182, "mean_topk_jaccard": 0.900243, "mean_router_kl": 0.006193, "max_router_kl": 0.043436, "mean_entropy_delta": 0.008807}, {"layer": 20, "tokens": 500, "top1_flips": 82, "top1_flip_rate": 0.164, "mean_topk_jaccard": 0.891596, "mean_router_kl": 0.006844, "max_router_kl": 0.051647, "mean_entropy_delta": 0.009081}, {"layer": 21, "tokens": 500, "top1_flips": 83, "top1_flip_rate": 0.166, "mean_topk_jaccard": 0.861487, "mean_router_kl": 0.00645, "max_router_kl": 0.045343, "mean_entropy_delta": 0.00852}, {"layer": 22, "tokens": 500, "top1_flips": 101, "top1_flip_rate": 0.202, "mean_topk_jaccard": 0.85802, "mean_router_kl": 0.006873, "max_router_kl": 0.06334, "mean_entropy_delta": 0.008165}, {"layer": 23, "tokens": 500, "top1_flips": 63, "top1_flip_rate": 0.126, "mean_topk_jaccard": 0.890045, "mean_router_kl": 0.006247, "max_router_kl": 0.036746, "mean_entropy_delta": 8.9e-05}]}, "output_metrics": {"total_tokens": 500, "mean_kl": 0.143258, "top1_flips": 66, "top1_flip_rate": 0.132}, "inventory": {"base_vram_mb": 2545.6, "cand_vram_mb": 4769.0, "quantized_linear_count": 96, "router_module_count": 24, "router_param_count": 786432, "router_modules_protected": 1, "bnb_skip_modules": ["lm_head"], "protect_routers": true, "router_quant": "none", "expert_tensor_count": 48, "expert_param_count": 1207959552, "experts_quant": "int4", "note": ""}};
+function drawBars(svgId, rows, valFn, fmtFn, color) {
+  const svg = document.getElementById(svgId);
+  const W = 520, H = 250, pL = 46, pR = 14, pT = 18, pB = 34;
+  const maxV = Math.max(0.001, ...rows.map(valFn)) * 1.15;
+  const bw = Math.max(4, (W - pL - pR) / Math.max(1, rows.length) - 3);
+  let out = `<line x1="${pL}" y1="${H-pB}" x2="${W-pR}" y2="${H-pB}" stroke="#cbd5e1"/>`;
+  out += `<text x="${pL-6}" y="${pT+6}" text-anchor="end" font-size="10" fill="#64748b">${fmtFn(maxV)}</text>`;
+  out += `<text x="${pL-6}" y="${H-pB}" text-anchor="end" font-size="10" fill="#64748b">0</text>`;
+  rows.forEach((r, i) => {
+    const v = valFn(r);
+    const h = Math.max(1, (v / maxV) * (H - pT - pB));
+    const x = pL + i * ((W - pL - pR) / Math.max(1, rows.length)) + 1.5;
+    const y = H - pB - h;
+    out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${color}"><title>L${r.layer}: ${fmtFn(v)}</title></rect>`;
+    if (rows.length <= 16 || i % Math.ceil(rows.length / 12) === 0 || i === rows.length - 1) {
+      out += `<text x="${(x + bw/2).toFixed(1)}" y="${H-16}" text-anchor="middle" font-size="10" fill="#64748b">L${r.layer}</text>`;
+    }
+  });
+  svg.innerHTML = out;
+}
+const rows = (MOE.summary && MOE.summary.by_layer) || [];
+drawBars("flip-svg", rows, r => r.top1_flip_rate * 100, v => v.toFixed(1) + "%", "#d97706");
+drawBars("kl-svg", rows, r => r.mean_router_kl, v => v.toFixed(3), "#1d4ed8");
+document.getElementById("layer-body").innerHTML = rows.map(r =>
+  `<tr><td class="mono">L${r.layer}</td><td>${r.tokens}</td><td>${(r.top1_flip_rate*100).toFixed(2)}%</td><td>${(r.mean_topk_jaccard*100).toFixed(2)}%</td><td class="mono">${r.mean_router_kl.toFixed(6)}</td><td class="mono">${r.max_router_kl.toFixed(6)}</td><td class="mono">${(r.mean_entropy_delta >= 0 ? "+" : "") + r.mean_entropy_delta.toFixed(6)}</td></tr>`
+).join("");
+</script>
+</body>
+</html>

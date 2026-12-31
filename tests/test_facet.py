@@ -20,6 +20,7 @@ from facet import (
     bootstrap_ci,
     build_matrix,
     classify_flip,
+    compare_router_probs,
     compare_runs,
     compare_token,
     diagnose_comparison,
@@ -47,6 +48,8 @@ from facet import (
     render_lens_md,
     render_matrix_html,
     render_matrix_md,
+    render_moe_html,
+    render_moe_md,
     render_playground_html,
     render_reasoning_md,
     render_speculative_html,
@@ -64,6 +67,7 @@ from facet import (
     split_reasoning_tokens,
     summarize_layer_sensitivity,
     summarize_lens_origins,
+    summarize_moe_routing,
     token_acceptance,
     validate_prompts,
     analyze_reasoning,
@@ -1291,6 +1295,70 @@ class SpeculativeTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertTrue(md_p.exists())
             self.assertIn("SPEC", ht_p.read_text(encoding="utf-8"))
+
+
+class MoeRouterTests(unittest.TestCase):
+    def test_compare_summarize_render_and_cli(self) -> None:
+        same = compare_router_probs([0.7, 0.2, 0.08, 0.02], [0.7, 0.2, 0.08, 0.02], top_k=2)
+        self.assertFalse(same["top1_flip"])
+        self.assertAlmostEqual(same["topk_jaccard"], 1.0, places=5)
+        self.assertAlmostEqual(same["router_kl"], 0.0, places=5)
+
+        flipped = compare_router_probs([0.7, 0.2, 0.08, 0.02], [0.1, 0.6, 0.25, 0.05], top_k=2)
+        self.assertTrue(flipped["top1_flip"])
+        self.assertEqual(flipped["base_top1"], 0)
+        self.assertEqual(flipped["cand_top1"], 1)
+        self.assertGreater(flipped["router_kl"], 0.2)
+        self.assertAlmostEqual(flipped["topk_jaccard"], 1.0 / 3.0, places=4)
+
+        recs = [
+            {**same, "layer": 0},
+            {**flipped, "layer": 1},
+            {**flipped, "layer": 1},
+        ]
+        summary = summarize_moe_routing(recs, num_experts=4, top_k=2)
+        self.assertTrue(summary["router_fragile"])
+        self.assertEqual(summary["worst_layer"]["layer"], 1)
+        self.assertEqual(summary["num_layers_scanned"], 2)
+
+        report = {
+            "model": "demo/moe-1b",
+            "architecture": "GraniteMoeForCausalLM",
+            "precision": "nf4",
+            "config_label": "nf4+experts_int4+router_int4",
+            "prompts_scanned": 2,
+            "summary": summary,
+            "output_metrics": {"total_tokens": 16, "mean_kl": 0.1234, "top1_flips": 2, "top1_flip_rate": 0.125},
+            "inventory": {
+                "base_vram_mb": 2600.0,
+                "cand_vram_mb": 2100.0,
+                "quantized_linear_count": 96,
+                "router_module_count": 2,
+                "router_param_count": 4096,
+                "router_modules_protected": 0,
+                "protect_routers": False,
+                "router_quant": "int4",
+                "expert_tensor_count": 4,
+                "expert_param_count": 1000000,
+                "experts_quant": "int4",
+            },
+        }
+        md = render_moe_md(report)
+        html_out = render_moe_html(report)
+        self.assertIn("FRAGILE", md)
+        self.assertIn("L1", md)
+        self.assertIn("flip-svg", html_out)
+        self.assertIn("kl-svg", html_out)
+
+        with tempfile.TemporaryDirectory() as td:
+            jpath = Path(td) / "moe.json"
+            mpath = Path(td) / "moe.md"
+            hpath = Path(td) / "moe.html"
+            jpath.write_text(json.dumps(report), encoding="utf-8")
+            rc = cli_main(["moe-scan", "--from-json", str(jpath), "--md-out", str(mpath), "--html-out", str(hpath)])
+            self.assertEqual(rc, 0)
+            self.assertIn("FRAGILE", mpath.read_text(encoding="utf-8"))
+            self.assertIn("MOE", hpath.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

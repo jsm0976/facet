@@ -113,7 +113,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 | Command | Purpose |
 | --- | --- |
-| `facet suites` | List or resolve the 11 bundled suites (`ko_seed`, `ko_v1`, `ko_v2`, `ko_longctx`, `en_v2`, `code_v1`, `calib_*`, `sample_*`). |
+| `facet suites` | List or resolve the 12 bundled suites (`ko_seed`, `ko_v1`, `ko_v2`, `ko_longctx`, `en_v2`, `code_v1`, `tool_v1`, `calib_*`, `sample_*`). |
 | `facet validate` | Schema & category-balance check for prompt JSONLs. |
 | `facet score` | Axis-aware Korean free-gen scorer (`arithmetic`, `citation`, `grammar`, `json`, `long_ctx`, `refusal`). |
 | `facet compare` | Aligned token-level `KL` / `JS` / entropy / top-1 flip report (`md` / `json`). |
@@ -127,6 +127,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 | `facet playground` | Generate a 100% client-side, zero-install HTML quantization X-ray playground. |
 | `facet tool-audit` | Audit Agent Tool-Calling schema regressions (`invalid_json`, `wrong_arg_type`, KL split). |
 | `facet spec-check` | Exact Leviathan speculative decoding acceptance (`α`), greedy match & speedup curve. |
+| `facet moe-scan` | MoE per-layer router collapse, Top-1 expert flip rate, Top-k Jaccard & fused-expert ablation. |
 | `facet layer-scan` | GPU sensitivity scan (`--preset blocks|projections`) measuring static VRAM & KL drop. |
 | `facet recommend` | Budget-constrained Pareto `--keep-fp16` & `llama.cpp --override-tensor` recommender. |
 | `facet recovery` | Compare uniform vs mixed-precision / KV-cache recovery runs (`label=tf[,free]`). |
@@ -137,6 +138,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 ## Release History
 
+- **`v2.3.0`**: MoE router collapse & expert flip analyzer (`facet moe-scan`, Top-1 flip, Top-k Jaccard, router KL, fused-expert/router INT4 fake-quant ablation) verified on `ibm-granite/granite-3.1-1b-a400m-instruct` (24L, 32 experts, 12,000 router decisions).
 - **`v2.2.0`**: Speculative decoding compatibility & speedup analyzer (`facet spec-check`, exact Leviathan `α`, per-axis bars & `K` curve SVG) verified across self-speculative `Qwen2.5-3B` and cross-size `Qwen2.5` (`0.5B/3B→7B`) + `EXAONE` (`2.4B→7.8B`).
 - **`v2.1.0`**: Agent Tool-Calling collapse suite (`tool_v1`, 30q, 12th bundled suite) + `facet tool-audit` (9-mode schema failure taxonomy, tool-name vs arguments KL split, exact McNemar test) verified across `Qwen2.5-3B`, native `EXAONE-3.5-2.4B`, and `Llama-3.2-3B`.
 - **`v2.0.1`**: Multi-preset Browser Playground (`--preset`, 3 real GPU presets + synthetic sample, `kv_cache` label & `P0` KIVI diagnosis fix), `token_id`-keyed Logit-Lens KL + clean flip target selection, README screenshots, and engineering write-up.

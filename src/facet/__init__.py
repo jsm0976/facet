@@ -15,6 +15,7 @@ from facet.layer_scan import (
 )
 from facet.logit_lens import render_lens_html, render_lens_md, select_lens_targets, summarize_lens_origins
 from facet.matrix import build_matrix, classify_flip, render_matrix_html, render_matrix_md
+from facet.moe import compare_router_probs, render_moe_html, render_moe_md, summarize_moe_routing
 from facet.playground import render_playground_html
 from facet.reasoning import analyze_reasoning, render_reasoning_md, split_reasoning_tokens
 from facet.runner_api import run_api_trace
@@ -33,7 +34,7 @@ from facet.suites import BUILTIN_SUITES, list_suites, load_suite_pack, render_su
 from facet.tool_eval import analyze_tool_calls, diagnose_tool_output, parse_tool_call, render_tool_report_md
 from facet.xray import render_xray_html
 
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 
 __all__ = [
     "BUILTIN_SUITES",
@@ -46,6 +47,7 @@ __all__ = [
     "analyze_tool_calls",
     "build_matrix",
     "classify_flip",
+    "compare_router_probs",
     "compare_runs",
     "compare_token",
     "diagnose_comparison",
@@ -75,6 +77,8 @@ __all__ = [
     "render_lens_md",
     "render_matrix_html",
     "render_matrix_md",
+    "render_moe_html",
+    "render_moe_md",
     "render_playground_html",
     "render_recommend_md",
     "render_recovery_report_md",
@@ -94,6 +98,7 @@ __all__ = [
     "split_reasoning_tokens",
     "summarize_layer_sensitivity",
     "summarize_lens_origins",
+    "summarize_moe_routing",
     "token_acceptance",
     "validate_prompts",
 ]
