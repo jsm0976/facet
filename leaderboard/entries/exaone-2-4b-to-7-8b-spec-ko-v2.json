@@ -1,0 +1,17 @@
+{
+  "id": "exaone-2-4b-to-7-8b-spec-ko-v2",
+  "model": "EXAONE-2.4B -> EXAONE-7.8B",
+  "family": "EXAONE",
+  "params_b": 7.8,
+  "suite": "ko_v2",
+  "category": "speculative",
+  "quant_config": "fp16 draft -> nf4 target",
+  "mean_kl": 0.391,
+  "top1_flip_rate": 0.0774,
+  "vram_mb": 7018,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "2.2.0",
+  "verdict": "SAFE",
+  "submitted_by": "jsm0976",
+  "notes": "alpha=90.75%, greedy match=92.26%, 1.91x est speedup (K=5, c=0.30)."
+}

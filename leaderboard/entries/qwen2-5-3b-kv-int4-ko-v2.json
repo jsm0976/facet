@@ -1,0 +1,18 @@
+{
+  "id": "qwen2-5-3b-kv-int4-ko-v2",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "family": "Qwen2.5",
+  "params_b": 3.0,
+  "suite": "ko_v2",
+  "category": "text",
+  "quant_config": "fp16+kv_int4",
+  "mean_kl": 10.0005,
+  "top1_flip_rate": 0.7915,
+  "acc_drop_pp": -60.0,
+  "vram_mb": 6048,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "0.8.0",
+  "verdict": "COLLAPSED",
+  "submitted_by": "jsm0976",
+  "notes": "Naive per-token INT4 KV-cache collapse (63.3% -> 3.3%)."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "qwen2-5-vl-3b-nf4-all-vlm",
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "family": "Qwen2.5-VL",
+  "params_b": 3.8,
+  "suite": "vlm_synth_12",
+  "category": "vlm",
+  "quant_config": "nf4_all (vision+llm)",
+  "mean_kl": 0.0118,
+  "top1_flip_rate": 0.037,
+  "acc_drop_pp": 0.0,
+  "vram_mb": 2467.3,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "2.4.0",
+  "verdict": "SAFE",
+  "submitted_by": "jsm0976",
+  "notes": "LLM 91.0% vs Vision 9.0% KL share; 12/12 acc; -65.5% VRAM."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "qwen2-5-3b-kv-int4-tool-v1",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "family": "Qwen2.5",
+  "params_b": 3.0,
+  "suite": "tool_v1",
+  "category": "tool",
+  "quant_config": "fp16+kv_int4",
+  "mean_kl": 6.6106,
+  "top1_flip_rate": 0.5251,
+  "acc_drop_pp": -76.67,
+  "vram_mb": 5980,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "2.1.0",
+  "verdict": "COLLAPSED",
+  "submitted_by": "jsm0976",
+  "notes": "76.7% -> 0.0% pass rate (invalid_json 1 -> 27, p=0.0000)."
+}

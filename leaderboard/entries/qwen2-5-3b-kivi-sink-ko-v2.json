@@ -1,0 +1,18 @@
+{
+  "id": "qwen2-5-3b-kivi-sink-ko-v2",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "family": "Qwen2.5",
+  "params_b": 3.0,
+  "suite": "ko_v2",
+  "category": "text",
+  "quant_config": "fp16+kv_int4_kivi_sink",
+  "mean_kl": 0.1023,
+  "top1_flip_rate": 0.047,
+  "acc_drop_pp": 3.4,
+  "vram_mb": 6048,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "0.8.0",
+  "verdict": "CAUTION",
+  "submitted_by": "jsm0976",
+  "notes": "-99.0% KL vs naive kv_int4."
+}

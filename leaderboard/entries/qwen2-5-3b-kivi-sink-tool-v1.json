@@ -1,0 +1,18 @@
+{
+  "id": "qwen2-5-3b-kivi-sink-tool-v1",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "family": "Qwen2.5",
+  "params_b": 3.0,
+  "suite": "tool_v1",
+  "category": "tool",
+  "quant_config": "fp16+kv_int4_kivi_sink",
+  "mean_kl": 0.0242,
+  "top1_flip_rate": 0.0042,
+  "acc_drop_pp": 0.0,
+  "vram_mb": 5980,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "2.1.0",
+  "verdict": "SAFE",
+  "submitted_by": "jsm0976",
+  "notes": "-99.6% KL; 0 regressions on tool_v1 (p=1.0000)."
+}

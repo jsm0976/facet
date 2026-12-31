@@ -21,6 +21,7 @@ from facet.layer_scan import (
     run_layer_scan_hf,
     save_layer_report,
 )
+from facet.leaderboard import load_leaderboard, render_leaderboard_html, render_leaderboard_md
 from facet.logit_lens import render_lens_html, render_lens_md, run_logit_lens_hf
 from facet.matrix import _load_comparison, _parse_score_md, build_matrix, render_matrix_html, render_matrix_md
 from facet.moe import render_moe_html, render_moe_md, run_moe_router_scan_hf
@@ -502,6 +503,28 @@ def _cmd_lens(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_leaderboard(args: argparse.Namespace) -> int:
+    loaded = load_leaderboard(args.entries_dir)
+    if args.validate and not loaded["valid"]:
+        for err in loaded["errors"]:
+            sys.stderr.write(f"ERROR: {err}\n")
+        return 1
+    entries = loaded["entries"]
+    wrote = False
+    if args.json_out:
+        _write_or_print(json.dumps(loaded, ensure_ascii=False, indent=2) + "\n", args.json_out)
+        wrote = True
+    if args.md_out:
+        _write_or_print(render_leaderboard_md(entries, title=args.title), args.md_out)
+        wrote = True
+    if args.html_out:
+        _write_or_print(render_leaderboard_html(entries, title=args.title), args.html_out)
+        wrote = True
+    if not wrote:
+        _write_or_print(render_leaderboard_md(entries, title=args.title), None)
+    return 0 if (not args.validate or loaded["valid"]) else 1
+
+
 def _cmd_vlm_audit(args: argparse.Namespace) -> int:
     if args.from_json:
         report = json.loads(Path(args.from_json).read_text(encoding="utf-8-sig"))
@@ -805,6 +828,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_ta.add_argument("--format", choices=["md", "json"], default="md")
     p_ta.add_argument("--out")
     p_ta.set_defaults(func=_cmd_tool_audit)
+
+    p_lb = sub.add_parser("leaderboard", help="Validate and render the Community Quantization Safety Leaderboard.")
+    p_lb.add_argument("entries_dir", help="Directory containing *.json leaderboard entry files.")
+    p_lb.add_argument("--validate", action="store_true", help="Exit 1 if any entry fails schema validation.")
+    p_lb.add_argument("--title", help="Optional custom title.")
+    p_lb.add_argument("--md-out")
+    p_lb.add_argument("--html-out")
+    p_lb.add_argument("--json-out")
+    p_lb.set_defaults(func=_cmd_leaderboard)
 
     p_vlm = sub.add_parser("vlm-audit", help="Run 4-way Vision-vs-LLM quantization ablation on a multimodal VLM.")
     p_vlm.add_argument("--from-json", help="Offline mode: render MD/HTML from an existing vlm-audit JSON report.")

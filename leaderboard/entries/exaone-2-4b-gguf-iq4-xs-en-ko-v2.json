@@ -1,0 +1,18 @@
+{
+  "id": "exaone-2-4b-gguf-iq4-xs-en-ko-v2",
+  "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct",
+  "family": "EXAONE",
+  "params_b": 2.4,
+  "suite": "ko_v2",
+  "category": "text",
+  "quant_config": "GGUF IQ4_XS (en imatrix)",
+  "mean_kl": 0.0491,
+  "top1_flip_rate": 0.0347,
+  "acc_drop_pp": -1.7,
+  "vram_mb": 1823,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "0.6.0",
+  "verdict": "CAUTION",
+  "submitted_by": "jsm0976",
+  "notes": "-46.2% KL vs uncalibrated IQ4_XS (1.40 GB)."
+}

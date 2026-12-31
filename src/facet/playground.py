@@ -529,7 +529,7 @@ facet gate baseline.jsonl candidate.jsonl \\\\
   --require-significant
 
 # GitHub Action (v2)
-- uses: jsm0976/facet@v2
+- uses: jsm0976/facet@v3
   with:
     report: reports/fp16_vs_cand.html
     max-mean-kl: "${{mm.toFixed(2)}}"

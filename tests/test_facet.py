@@ -34,6 +34,7 @@ from facet import (
     kl_divergence,
     list_suites,
     load_prompts,
+    load_leaderboard,
     load_suite_pack,
     load_traces,
     mcnemar_exact,
@@ -44,6 +45,8 @@ from facet import (
     render_diagnose_md,
     render_gate_md,
     render_layer_report_md,
+    render_leaderboard_html,
+    render_leaderboard_md,
     render_lens_html,
     render_lens_md,
     render_matrix_html,
@@ -72,6 +75,7 @@ from facet import (
     summarize_moe_routing,
     summarize_vlm_ablation,
     token_acceptance,
+    validate_leaderboard_entry,
     validate_prompts,
     analyze_reasoning,
 )
@@ -1174,7 +1178,7 @@ class PlaygroundTests(unittest.TestCase):
             "evaluateGate",
             "renderLens",
             "100% Local",
-            "uses: jsm0976/facet@v2",
+            "uses: jsm0976/facet@v3",
         ):
             self.assertIn(sym, html_out)
         self.assertIn("<!doctype html>", html_out.lower())
@@ -1442,6 +1446,55 @@ class VlmAuditTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertIn("VISION", mpath.read_text(encoding="utf-8"))
             self.assertIn("VLM", hpath.read_text(encoding="utf-8"))
+
+
+class LeaderboardTests(unittest.TestCase):
+    def test_schema_validation_and_real_entries(self) -> None:
+        good = {
+            "id": "demo-nf4",
+            "model": "org/demo",
+            "family": "Demo",
+            "params_b": 3.0,
+            "suite": "ko_v2",
+            "category": "text",
+            "quant_config": "nf4",
+            "mean_kl": 0.04,
+            "top1_flip_rate": 0.02,
+            "vram_mb": 2200,
+            "hardware": "RTX 4070 SUPER",
+            "facet_version": "3.0.0",
+            "verdict": "SAFE",
+            "submitted_by": "jsm0976",
+        }
+        self.assertTrue(validate_leaderboard_entry(good)["valid"])
+        bad = dict(good, category="unknown_cat", mean_kl=-1.0, top1_flip_rate=1.5)
+        res = validate_leaderboard_entry(bad)
+        self.assertFalse(res["valid"])
+        self.assertGreaterEqual(len(res["errors"]), 3)
+
+        lb_dir = ROOT / "leaderboard" / "entries"
+        self.assertTrue(lb_dir.exists())
+        loaded = load_leaderboard(lb_dir)
+        self.assertTrue(loaded["valid"], loaded["errors"])
+        self.assertGreaterEqual(loaded["valid_count"], 12)
+        md = render_leaderboard_md(loaded["entries"])
+        html_out = render_leaderboard_html(loaded["entries"])
+        self.assertIn("VRAM", md)
+        self.assertIn("scatter-svg", html_out)
+        self.assertIn("ENTRIES", html_out)
+
+        with tempfile.TemporaryDirectory() as td:
+            mpath = Path(td) / "lb.md"
+            hpath = Path(td) / "lb.html"
+            rc = cli_main(["leaderboard", str(lb_dir), "--validate", "--md-out", str(mpath), "--html-out", str(hpath)])
+            self.assertEqual(rc, 0)
+            self.assertTrue(mpath.exists())
+            self.assertIn("scatter-svg", hpath.read_text(encoding="utf-8"))
+
+            bad_dir = Path(td) / "bad_lb"
+            bad_dir.mkdir()
+            (bad_dir / "bad.json").write_text(json.dumps(bad), encoding="utf-8")
+            self.assertEqual(cli_main(["leaderboard", str(bad_dir), "--validate"]), 1)
 
 
 if __name__ == "__main__":

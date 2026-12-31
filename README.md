@@ -93,10 +93,10 @@ facet audit --suite-pack my_pack.json --baseline sample_fp16 --candidate int4=sa
 
 ---
 
-## Reusable GitHub Action (`uses: jsm0976/facet@v2`)
+## Reusable GitHub Action (`uses: jsm0976/facet@v3`)
 
 ```yaml
-- uses: jsm0976/facet@v2
+- uses: jsm0976/facet@v3
   with:
     report: reports/fp16_vs_q4.html
     max-mean-kl: "0.15"
@@ -104,6 +104,10 @@ facet audit --suite-pack my_pack.json --baseline sample_fp16 --candidate int4=sa
     max-axis-kl: "citation=0.20,json=0.10"
     post-comment: "true"
 ```
+
+- **Live Safety Leaderboard (17 verified entries across 6 families):** https://jsm0976.github.io/demos/facet-leaderboard.html
+- **Live Playground:** https://jsm0976.github.io/demos/facet-playground.html · **MoE:** https://jsm0976.github.io/demos/facet-moe.html · **VLM:** https://jsm0976.github.io/demos/facet-vlm.html · **Spec-Check:** https://jsm0976.github.io/demos/facet-spec.html
+- **Free Kaggle `T4 × 2` (32 GB) 14B Notebook:** [`notebooks/facet_kaggle_14b.ipynb`](notebooks/facet_kaggle_14b.ipynb)
 
 Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GITHUB_STEP_SUMMARY`, and optionally comments on PRs.
 
@@ -129,6 +133,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 | `facet spec-check` | Exact Leviathan speculative decoding acceptance (`α`), greedy match & speedup curve. |
 | `facet moe-scan` | MoE per-layer router collapse, Top-1 expert flip rate, Top-k Jaccard & fused-expert ablation. |
 | `facet vlm-audit` | 4-way Vision-vs-LLM NF4 factorial ablation on multimodal VLMs (KL share, task accuracy & VRAM). |
+| `facet leaderboard` | Validate JSON entries & render interactive Community Quantization Safety Leaderboard (`md`/`html`/`json`). |
 | `facet layer-scan` | GPU sensitivity scan (`--preset blocks|projections`) measuring static VRAM & KL drop. |
 | `facet recommend` | Budget-constrained Pareto `--keep-fp16` & `llama.cpp --override-tensor` recommender. |
 | `facet recovery` | Compare uniform vs mixed-precision / KV-cache recovery runs (`label=tf[,free]`). |
@@ -139,6 +144,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 ## Release History
 
+- **`v3.0.0`**: Community Quantization Safety Leaderboard (`facet leaderboard`, 17 verified entries, `.github/workflows/leaderboard.yml` PR validator), Kaggle Free `T4 × 2` 14B one-click notebook (`notebooks/facet_kaggle_14b.ipynb`), live Leaderboard/MoE/VLM/Spec-Check demos, and `v3` reusable Action tag.
 - **`v2.4.0`**: Multimodal VLM Vision-vs-LLM quantization ablation (`facet vlm-audit`, 4-way factorial matrix, synthetic PNG generator) verified on `Qwen/Qwen2.5-VL-3B-Instruct` (`LLM` `91.0%` vs `Vision` `9.0%` KL share, `-65.5%` VRAM, `12/12` accuracy).
 - **`v2.3.0`**: MoE router collapse & expert flip analyzer (`facet moe-scan`, Top-1 flip, Top-k Jaccard, router KL, fused-expert/router INT4 fake-quant ablation) verified on `ibm-granite/granite-3.1-1b-a400m-instruct` (24L, 32 experts, 12,000 router decisions).
 - **`v2.2.0`**: Speculative decoding compatibility & speedup analyzer (`facet spec-check`, exact Leviathan `α`, per-axis bars & `K` curve SVG) verified across self-speculative `Qwen2.5-3B` and cross-size `Qwen2.5` (`0.5B/3B→7B`) + `EXAONE` (`2.4B→7.8B`).

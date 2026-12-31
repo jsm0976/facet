@@ -1,0 +1,18 @@
+{
+  "id": "qwen3-1-7b-kv-int4-ko-v2",
+  "model": "Qwen/Qwen3-1.7B",
+  "family": "Qwen3",
+  "params_b": 1.7,
+  "suite": "ko_v2",
+  "category": "reasoning",
+  "quant_config": "fp16+kv_int4",
+  "mean_kl": 12.6351,
+  "top1_flip_rate": 0.9258,
+  "acc_drop_pp": -60.0,
+  "vram_mb": 4173,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "1.2.0",
+  "verdict": "COLLAPSED",
+  "submitted_by": "jsm0976",
+  "notes": "<think> CoT collapses completely (60.0% -> 0.0%)."
+}

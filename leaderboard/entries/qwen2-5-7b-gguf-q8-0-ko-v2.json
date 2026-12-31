@@ -1,0 +1,18 @@
+{
+  "id": "qwen2-5-7b-gguf-q8-0-ko-v2",
+  "model": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+  "family": "Qwen2.5",
+  "params_b": 7.0,
+  "suite": "ko_v2",
+  "category": "text",
+  "quant_config": "GGUF Q8_0 (official)",
+  "mean_kl": 0.0271,
+  "top1_flip_rate": 0.0117,
+  "acc_drop_pp": 0.0,
+  "vram_mb": 7532,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "0.9.5",
+  "verdict": "SAFE",
+  "submitted_by": "jsm0976",
+  "notes": "Same-source official Qwen GGUF (71.7% -> 71.7%)."
+}

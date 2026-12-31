@@ -1,0 +1,18 @@
+{
+  "id": "exaone-2-4b-nf4-tool-v1",
+  "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct",
+  "family": "EXAONE",
+  "params_b": 2.4,
+  "suite": "tool_v1",
+  "category": "tool",
+  "quant_config": "nf4",
+  "mean_kl": 0.0049,
+  "top1_flip_rate": 0.0034,
+  "acc_drop_pp": -3.33,
+  "vram_mb": 2275,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "2.1.0",
+  "verdict": "SAFE",
+  "submitted_by": "jsm0976",
+  "notes": "Leads korean_args (83.3%); args KL 2.8x tool-name KL."
+}

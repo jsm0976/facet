@@ -340,3 +340,12 @@ Full report & interactive HTML/SVG dashboard: [`../results/v2.40/`](../results/v
 | `nf4_all` | **`0.0118`** | `3.70%` | `100.0%` (12/12) | **`2467.3`** | **`+4694.1` (`-65.5%`)** | `162/0` | `252/0` |
 
 - **Takeaway:** On `Qwen2.5-VL-3B-Instruct`, the **LLM decoder drives `91.0%` of additive quantization KL** (`0.0091` vs Vision `0.0009`, interaction `+0.0018` nats). Quantizing the Vision encoder alone saves `789.8 MB` with near-zero drift (`0.0009` KL, `1.06%` flip) and `100%` accuracy across all 4 tasks including `korean_doc`. Full `nf4_all` cuts VRAM from `7.16 GB` down to **`2.47 GB` (`-65.5%`)**.
+
+---
+
+## `v3.0.0` — Community Quantization Safety Leaderboard & Kaggle `T4 × 2` Notebook
+
+- **Live Safety Leaderboard (`17` verified entries, `6` categories):** [`https://jsm0976.github.io/demos/facet-leaderboard.html`](https://jsm0976.github.io/demos/facet-leaderboard.html) (source: [`../results/v3.00/`](../results/v3.00/), entries: [`../leaderboard/entries/`](../leaderboard/entries/)).
+- **Live Domain Dashboards:** [MoE (`GraniteMoE`)](https://jsm0976.github.io/demos/facet-moe.html) · [VLM (`Qwen2.5-VL-3B`)](https://jsm0976.github.io/demos/facet-vlm.html) · [Spec-Check (`EXAONE 2.4B→7.8B`)](https://jsm0976.github.io/demos/facet-spec.html) · [Playground](https://jsm0976.github.io/demos/facet-playground.html).
+- **One-Click Kaggle `T4 × 2` (32 GB) 14B Notebook:** [`../notebooks/facet_kaggle_14b.ipynb`](../notebooks/facet_kaggle_14b.ipynb).
+- **Reusable GitHub Action:** `uses: jsm0976/facet@v3` (and `@v3.0.0`).

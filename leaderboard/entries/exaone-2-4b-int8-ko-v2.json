@@ -1,0 +1,18 @@
+{
+  "id": "exaone-2-4b-int8-ko-v2",
+  "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct",
+  "family": "EXAONE",
+  "params_b": 2.4,
+  "suite": "ko_v2",
+  "category": "text",
+  "quant_config": "int8",
+  "mean_kl": 0.0168,
+  "top1_flip_rate": 0.0176,
+  "acc_drop_pp": 0.0,
+  "vram_mb": 3329,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "0.3.0",
+  "verdict": "SAFE",
+  "submitted_by": "jsm0976",
+  "notes": "Max KL 0.92; -28.6% VRAM."
+}

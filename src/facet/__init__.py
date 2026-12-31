@@ -13,6 +13,14 @@ from facet.layer_scan import (
     render_recovery_report_md,
     summarize_layer_sensitivity,
 )
+from facet.leaderboard import (
+    VALID_CATEGORIES,
+    VALID_VERDICTS,
+    load_leaderboard,
+    render_leaderboard_html,
+    render_leaderboard_md,
+    validate_leaderboard_entry,
+)
 from facet.logit_lens import render_lens_html, render_lens_md, select_lens_targets, summarize_lens_origins
 from facet.matrix import build_matrix, classify_flip, render_matrix_html, render_matrix_md
 from facet.moe import compare_router_probs, render_moe_html, render_moe_md, summarize_moe_routing
@@ -35,13 +43,15 @@ from facet.tool_eval import analyze_tool_calls, diagnose_tool_output, parse_tool
 from facet.vlm import render_vlm_html, render_vlm_md, summarize_vlm_ablation
 from facet.xray import render_xray_html
 
-__version__ = "2.4.0"
+__version__ = "3.0.0"
 
 __all__ = [
     "BUILTIN_SUITES",
     "PromptTrace",
     "SCAN_PRESETS",
     "TokenStep",
+    "VALID_CATEGORIES",
+    "VALID_VERDICTS",
     "__version__",
     "analyze_reasoning",
     "analyze_speculative",
@@ -62,6 +72,7 @@ __all__ = [
     "kl_divergence",
     "list_suites",
     "load_prompts",
+    "load_leaderboard",
     "load_suite_pack",
     "load_traces",
     "mcnemar_exact",
@@ -74,6 +85,8 @@ __all__ = [
     "render_diagnose_md",
     "render_gate_md",
     "render_layer_report_md",
+    "render_leaderboard_html",
+    "render_leaderboard_md",
     "render_lens_html",
     "render_lens_md",
     "render_matrix_html",
@@ -104,5 +117,6 @@ __all__ = [
     "summarize_moe_routing",
     "summarize_vlm_ablation",
     "token_acceptance",
+    "validate_leaderboard_entry",
     "validate_prompts",
 ]

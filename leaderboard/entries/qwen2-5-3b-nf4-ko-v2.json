@@ -1,0 +1,18 @@
+{
+  "id": "qwen2-5-3b-nf4-ko-v2",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "family": "Qwen2.5",
+  "params_b": 3.0,
+  "suite": "ko_v2",
+  "category": "text",
+  "quant_config": "nf4",
+  "mean_kl": 0.3559,
+  "top1_flip_rate": 0.1111,
+  "acc_drop_pp": 3.4,
+  "vram_mb": 2226,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "0.3.0",
+  "verdict": "FRAGILE",
+  "submitted_by": "jsm0976",
+  "notes": "High token KL despite 63.3% -> 66.7% acc."
+}

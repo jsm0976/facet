@@ -1,0 +1,17 @@
+{
+  "id": "granite-3-1-1b-a400m-moe-int4",
+  "model": "ibm-granite/granite-3.1-1b-a400m-instruct",
+  "family": "GraniteMoE",
+  "params_b": 1.3,
+  "suite": "en_v2",
+  "category": "moe",
+  "quant_config": "nf4+experts_int4+router_int4",
+  "mean_kl": 0.1413,
+  "top1_flip_rate": 0.128,
+  "vram_mb": 4769.0,
+  "hardware": "RTX 4070 SUPER 12GB",
+  "facet_version": "2.3.0",
+  "verdict": "FRAGILE",
+  "submitted_by": "jsm0976",
+  "notes": "18.97% Top-1 expert flip (L15: 30.00%); top-8 Jaccard 89.26%."
+}
