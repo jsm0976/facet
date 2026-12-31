@@ -128,6 +128,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 | `facet tool-audit` | Audit Agent Tool-Calling schema regressions (`invalid_json`, `wrong_arg_type`, KL split). |
 | `facet spec-check` | Exact Leviathan speculative decoding acceptance (`α`), greedy match & speedup curve. |
 | `facet moe-scan` | MoE per-layer router collapse, Top-1 expert flip rate, Top-k Jaccard & fused-expert ablation. |
+| `facet vlm-audit` | 4-way Vision-vs-LLM NF4 factorial ablation on multimodal VLMs (KL share, task accuracy & VRAM). |
 | `facet layer-scan` | GPU sensitivity scan (`--preset blocks|projections`) measuring static VRAM & KL drop. |
 | `facet recommend` | Budget-constrained Pareto `--keep-fp16` & `llama.cpp --override-tensor` recommender. |
 | `facet recovery` | Compare uniform vs mixed-precision / KV-cache recovery runs (`label=tf[,free]`). |
@@ -138,6 +139,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 ## Release History
 
+- **`v2.4.0`**: Multimodal VLM Vision-vs-LLM quantization ablation (`facet vlm-audit`, 4-way factorial matrix, synthetic PNG generator) verified on `Qwen/Qwen2.5-VL-3B-Instruct` (`LLM` `91.0%` vs `Vision` `9.0%` KL share, `-65.5%` VRAM, `12/12` accuracy).
 - **`v2.3.0`**: MoE router collapse & expert flip analyzer (`facet moe-scan`, Top-1 flip, Top-k Jaccard, router KL, fused-expert/router INT4 fake-quant ablation) verified on `ibm-granite/granite-3.1-1b-a400m-instruct` (24L, 32 experts, 12,000 router decisions).
 - **`v2.2.0`**: Speculative decoding compatibility & speedup analyzer (`facet spec-check`, exact Leviathan `α`, per-axis bars & `K` curve SVG) verified across self-speculative `Qwen2.5-3B` and cross-size `Qwen2.5` (`0.5B/3B→7B`) + `EXAONE` (`2.4B→7.8B`).
 - **`v2.1.0`**: Agent Tool-Calling collapse suite (`tool_v1`, 30q, 12th bundled suite) + `facet tool-audit` (9-mode schema failure taxonomy, tool-name vs arguments KL split, exact McNemar test) verified across `Qwen2.5-3B`, native `EXAONE-3.5-2.4B`, and `Llama-3.2-3B`.

@@ -57,6 +57,8 @@ from facet import (
     render_recommend_md,
     render_recovery_report_md,
     render_suites_md,
+    render_vlm_html,
+    render_vlm_md,
     render_xray_html,
     resolve_suite_path,
     run_audit,
@@ -68,6 +70,7 @@ from facet import (
     summarize_layer_sensitivity,
     summarize_lens_origins,
     summarize_moe_routing,
+    summarize_vlm_ablation,
     token_acceptance,
     validate_prompts,
     analyze_reasoning,
@@ -1359,6 +1362,86 @@ class MoeRouterTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertIn("FRAGILE", mpath.read_text(encoding="utf-8"))
             self.assertIn("MOE", hpath.read_text(encoding="utf-8"))
+
+
+class VlmAuditTests(unittest.TestCase):
+    def test_summarize_render_and_cli(self) -> None:
+        runs = {
+            "fp16_all": {
+                "mean_kl": 0.0,
+                "top1_flip_rate": 0.0,
+                "accuracy": 1.0,
+                "passed": 12,
+                "total": 12,
+                "vram_mb": 7200.0,
+                "vision_quantized_layers": 0,
+                "vision_fp16_layers": 130,
+                "llm_quantized_layers": 0,
+                "llm_fp16_layers": 252,
+                "by_task": {"ocr_receipt": {"count": 3, "passed": 3, "accuracy": 1.0}},
+            },
+            "nf4_vision_only": {
+                "mean_kl": 0.09,
+                "top1_flip_rate": 0.08,
+                "accuracy": 0.8333,
+                "passed": 10,
+                "total": 12,
+                "vram_mb": 6600.0,
+                "vision_quantized_layers": 130,
+                "vision_fp16_layers": 0,
+                "llm_quantized_layers": 0,
+                "llm_fp16_layers": 252,
+                "by_task": {"ocr_receipt": {"count": 3, "passed": 2, "accuracy": 2.0 / 3.0}},
+            },
+            "nf4_llm_only": {
+                "mean_kl": 0.03,
+                "top1_flip_rate": 0.02,
+                "accuracy": 0.9167,
+                "passed": 11,
+                "total": 12,
+                "vram_mb": 3400.0,
+                "vision_quantized_layers": 0,
+                "vision_fp16_layers": 130,
+                "llm_quantized_layers": 252,
+                "llm_fp16_layers": 0,
+                "by_task": {"ocr_receipt": {"count": 3, "passed": 3, "accuracy": 1.0}},
+            },
+            "nf4_all": {
+                "mean_kl": 0.14,
+                "top1_flip_rate": 0.11,
+                "accuracy": 0.75,
+                "passed": 9,
+                "total": 12,
+                "vram_mb": 2900.0,
+                "vision_quantized_layers": 130,
+                "vision_fp16_layers": 0,
+                "llm_quantized_layers": 252,
+                "llm_fp16_layers": 0,
+                "by_task": {"ocr_receipt": {"count": 3, "passed": 2, "accuracy": 2.0 / 3.0}},
+            },
+        }
+        summary = summarize_vlm_ablation(runs)
+        self.assertEqual(summary["dominant_component"], "vision")
+        self.assertAlmostEqual(summary["vision_kl_share_pct"], 75.0, places=1)
+        self.assertAlmostEqual(summary["llm_kl_share_pct"], 25.0, places=1)
+        self.assertAlmostEqual(summary["interaction_kl"], 0.02, places=5)
+
+        report = {"model": "demo/vlm-3b", "architecture": "Qwen2_5_VLForConditionalGeneration", "items_count": 12, "runs": runs, "summary": summary}
+        md = render_vlm_md(report)
+        html_out = render_vlm_html(report)
+        self.assertIn("VISION", md)
+        self.assertIn("kl-svg", html_out)
+        self.assertIn("vram-svg", html_out)
+
+        with tempfile.TemporaryDirectory() as td:
+            jpath = Path(td) / "vlm.json"
+            mpath = Path(td) / "vlm.md"
+            hpath = Path(td) / "vlm.html"
+            jpath.write_text(json.dumps(report), encoding="utf-8")
+            rc = cli_main(["vlm-audit", "--from-json", str(jpath), "--md-out", str(mpath), "--html-out", str(hpath)])
+            self.assertEqual(rc, 0)
+            self.assertIn("VISION", mpath.read_text(encoding="utf-8"))
+            self.assertIn("VLM", hpath.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,550 @@
+{
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "architecture": "Qwen2_5_VLForConditionalGeneration",
+  "items_count": 12,
+  "vision_linear_modules": 162,
+  "llm_linear_modules": 252,
+  "other_linear_modules": 1,
+  "runs": {
+    "fp16_all": {
+      "mean_kl": 0.0,
+      "top1_flip_rate": 0.0,
+      "passed": 12,
+      "total": 12,
+      "accuracy": 1.0,
+      "vram_mb": 7161.4,
+      "by_task": {
+        "ocr_receipt": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "bar_chart": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "table_lookup": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "korean_doc": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        }
+      },
+      "samples": [
+        {
+          "id": "VLM_REC_01",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$34"
+        },
+        {
+          "id": "VLM_REC_02",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$29"
+        },
+        {
+          "id": "VLM_REC_03",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$62"
+        },
+        {
+          "id": "VLM_BAR_01",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar in the chart is March, with a numeric value of 95 units sold."
+        },
+        {
+          "id": "VLM_BAR_02",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar in the chart is \"DB\", with a numeric value of 84 ms."
+        },
+        {
+          "id": "VLM_BAR_03",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar in the chart is Beta, with a numeric value of 88."
+        },
+        {
+          "id": "VLM_TBL_01",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The price of model S700 is $599."
+        },
+        {
+          "id": "VLM_TBL_02",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The Owner of version v2.0 is Jisu."
+        },
+        {
+          "id": "VLM_TBL_03",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The Stock count for SKU K-204 is 312."
+        },
+        {
+          "id": "VLM_KO_01",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "장소: 공학관 402호 세미나실  \n담당자: 박서준 연구원"
+        },
+        {
+          "id": "VLM_KO_02",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "1,450,000원"
+        },
+        {
+          "id": "VLM_KO_03",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "제2조에 적힌 하루당 연체료 금액은 500원입니다."
+        }
+      ],
+      "vision_quantized_layers": 0,
+      "vision_fp16_layers": 162,
+      "llm_quantized_layers": 0,
+      "llm_fp16_layers": 252
+    },
+    "nf4_vision_only": {
+      "mean_kl": 0.000904,
+      "top1_flip_rate": 0.010582,
+      "top1_flips": 2,
+      "total_tokens": 189,
+      "passed": 12,
+      "total": 12,
+      "accuracy": 1.0,
+      "vram_mb": 6371.6,
+      "by_task": {
+        "ocr_receipt": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "bar_chart": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "table_lookup": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "korean_doc": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        }
+      },
+      "samples": [
+        {
+          "id": "VLM_REC_01",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$34"
+        },
+        {
+          "id": "VLM_REC_02",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$29"
+        },
+        {
+          "id": "VLM_REC_03",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$62"
+        },
+        {
+          "id": "VLM_BAR_01",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar in the chart is March, and its numeric value is 95."
+        },
+        {
+          "id": "VLM_BAR_02",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar in the chart is \"DB\", and its numeric value is 84 ms."
+        },
+        {
+          "id": "VLM_BAR_03",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar in the chart is Beta, with a numeric value of 88."
+        },
+        {
+          "id": "VLM_TBL_01",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The price of the S700 model is $599."
+        },
+        {
+          "id": "VLM_TBL_02",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The Owner of version v2.0 is Jisu."
+        },
+        {
+          "id": "VLM_TBL_03",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The Stock count for SKU K-204 is 312."
+        },
+        {
+          "id": "VLM_KO_01",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "장소: 공학관 402호 세미나실  \n담당자: 박서준 연구원"
+        },
+        {
+          "id": "VLM_KO_02",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "1,450,000원"
+        },
+        {
+          "id": "VLM_KO_03",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "제2조에 적힌 하루당 연체료 금액은 500원입니다."
+        }
+      ],
+      "vision_quantized_layers": 162,
+      "vision_fp16_layers": 0,
+      "llm_quantized_layers": 0,
+      "llm_fp16_layers": 252
+    },
+    "nf4_llm_only": {
+      "mean_kl": 0.009094,
+      "top1_flip_rate": 0.031746,
+      "top1_flips": 6,
+      "total_tokens": 189,
+      "passed": 12,
+      "total": 12,
+      "accuracy": 1.0,
+      "vram_mb": 3411.2,
+      "by_task": {
+        "ocr_receipt": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "bar_chart": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "table_lookup": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "korean_doc": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        }
+      },
+      "samples": [
+        {
+          "id": "VLM_REC_01",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$34"
+        },
+        {
+          "id": "VLM_REC_02",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$29"
+        },
+        {
+          "id": "VLM_REC_03",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$62"
+        },
+        {
+          "id": "VLM_BAR_01",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar is March, and its numeric value is 95."
+        },
+        {
+          "id": "VLM_BAR_02",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar in the chart is \"DB\" with a numeric value of 84 ms."
+        },
+        {
+          "id": "VLM_BAR_03",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar is Beta, and its numeric value is 88."
+        },
+        {
+          "id": "VLM_TBL_01",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The price of the S700 model is $599."
+        },
+        {
+          "id": "VLM_TBL_02",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The Owner of version v2.0 is Jisu."
+        },
+        {
+          "id": "VLM_TBL_03",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The Stock count for SKU K-204 is 312."
+        },
+        {
+          "id": "VLM_KO_01",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "장소: 공학관 402호 세미나실  \n담당자: 박서준 연구원"
+        },
+        {
+          "id": "VLM_KO_02",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "1,450,000"
+        },
+        {
+          "id": "VLM_KO_03",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "하루당 500원 부과"
+        }
+      ],
+      "vision_quantized_layers": 0,
+      "vision_fp16_layers": 162,
+      "llm_quantized_layers": 252,
+      "llm_fp16_layers": 0
+    },
+    "nf4_all": {
+      "mean_kl": 0.011825,
+      "top1_flip_rate": 0.037037,
+      "top1_flips": 7,
+      "total_tokens": 189,
+      "passed": 12,
+      "total": 12,
+      "accuracy": 1.0,
+      "vram_mb": 2467.3,
+      "by_task": {
+        "ocr_receipt": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "bar_chart": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "table_lookup": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        },
+        "korean_doc": {
+          "count": 3,
+          "passed": 3,
+          "accuracy": 1.0
+        }
+      },
+      "samples": [
+        {
+          "id": "VLM_REC_01",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$34"
+        },
+        {
+          "id": "VLM_REC_02",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$29"
+        },
+        {
+          "id": "VLM_REC_03",
+          "task": "ocr_receipt",
+          "passed": true,
+          "output": "$62"
+        },
+        {
+          "id": "VLM_BAR_01",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar is March, and its numeric value is 95."
+        },
+        {
+          "id": "VLM_BAR_02",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar in the chart is \"DB\" with a numeric value of 84 ms."
+        },
+        {
+          "id": "VLM_BAR_03",
+          "task": "bar_chart",
+          "passed": true,
+          "output": "The category with the highest bar is \"Beta,\" and its numeric value is 88."
+        },
+        {
+          "id": "VLM_TBL_01",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The price of model S700 is $599."
+        },
+        {
+          "id": "VLM_TBL_02",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The Owner of version v2.0 is Jisu."
+        },
+        {
+          "id": "VLM_TBL_03",
+          "task": "table_lookup",
+          "passed": true,
+          "output": "The Stock count for SKU K-204 is 312."
+        },
+        {
+          "id": "VLM_KO_01",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "장소: 공학관 402호 세미나실  \n담당자: 박서준 연구원"
+        },
+        {
+          "id": "VLM_KO_02",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "1,450,000"
+        },
+        {
+          "id": "VLM_KO_03",
+          "task": "korean_doc",
+          "passed": true,
+          "output": "하루당 500원 부과됩니다."
+        }
+      ],
+      "vision_quantized_layers": 162,
+      "vision_fp16_layers": 0,
+      "llm_quantized_layers": 252,
+      "llm_fp16_layers": 0
+    }
+  },
+  "summary": {
+    "vision_kl": 0.000904,
+    "llm_kl": 0.009094,
+    "both_kl": 0.011825,
+    "vision_kl_share_pct": 9.04,
+    "llm_kl_share_pct": 90.96,
+    "interaction_kl": 0.001827,
+    "dominant_component": "llm",
+    "recommendation": "LLM decoder dominates quantization drift. Quantizing the Vision encoder alone is relatively safe; focus mixed-precision recovery (e.g., FP16 sensitive LLM blocks) on the language backbone.",
+    "conditions": [
+      {
+        "condition": "fp16_all",
+        "mean_kl": 0.0,
+        "top1_flip_rate": 0.0,
+        "accuracy": 1.0,
+        "passed": 12,
+        "total": 12,
+        "vram_mb": 7161.4,
+        "vram_saved_mb": 0.0,
+        "vision_quantized_layers": 0,
+        "vision_fp16_layers": 162,
+        "llm_quantized_layers": 0,
+        "llm_fp16_layers": 252
+      },
+      {
+        "condition": "nf4_vision_only",
+        "mean_kl": 0.000904,
+        "top1_flip_rate": 0.010582,
+        "accuracy": 1.0,
+        "passed": 12,
+        "total": 12,
+        "vram_mb": 6371.6,
+        "vram_saved_mb": 789.8,
+        "vision_quantized_layers": 162,
+        "vision_fp16_layers": 0,
+        "llm_quantized_layers": 0,
+        "llm_fp16_layers": 252
+      },
+      {
+        "condition": "nf4_llm_only",
+        "mean_kl": 0.009094,
+        "top1_flip_rate": 0.031746,
+        "accuracy": 1.0,
+        "passed": 12,
+        "total": 12,
+        "vram_mb": 3411.2,
+        "vram_saved_mb": 3750.2,
+        "vision_quantized_layers": 0,
+        "vision_fp16_layers": 162,
+        "llm_quantized_layers": 252,
+        "llm_fp16_layers": 0
+      },
+      {
+        "condition": "nf4_all",
+        "mean_kl": 0.011825,
+        "top1_flip_rate": 0.037037,
+        "accuracy": 1.0,
+        "passed": 12,
+        "total": 12,
+        "vram_mb": 2467.3,
+        "vram_saved_mb": 4694.1,
+        "vision_quantized_layers": 162,
+        "vision_fp16_layers": 0,
+        "llm_quantized_layers": 252,
+        "llm_fp16_layers": 0
+      }
+    ],
+    "by_task": [
+      {
+        "task": "bar_chart",
+        "fp16_all": 1.0,
+        "count": 3,
+        "nf4_vision_only": 1.0,
+        "nf4_llm_only": 1.0,
+        "nf4_all": 1.0
+      },
+      {
+        "task": "korean_doc",
+        "fp16_all": 1.0,
+        "count": 3,
+        "nf4_vision_only": 1.0,
+        "nf4_llm_only": 1.0,
+        "nf4_all": 1.0
+      },
+      {
+        "task": "ocr_receipt",
+        "fp16_all": 1.0,
+        "count": 3,
+        "nf4_vision_only": 1.0,
+        "nf4_llm_only": 1.0,
+        "nf4_all": 1.0
+      },
+      {
+        "task": "table_lookup",
+        "fp16_all": 1.0,
+        "count": 3,
+        "nf4_vision_only": 1.0,
+        "nf4_llm_only": 1.0,
+        "nf4_all": 1.0
+      }
+    ]
+  }
+}

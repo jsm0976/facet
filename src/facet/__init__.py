@@ -32,9 +32,10 @@ from facet.speculative import (
 )
 from facet.suites import BUILTIN_SUITES, list_suites, load_suite_pack, render_suites_md, resolve_suite_path
 from facet.tool_eval import analyze_tool_calls, diagnose_tool_output, parse_tool_call, render_tool_report_md
+from facet.vlm import render_vlm_html, render_vlm_md, summarize_vlm_ablation
 from facet.xray import render_xray_html
 
-__version__ = "2.3.0"
+__version__ = "2.4.0"
 
 __all__ = [
     "BUILTIN_SUITES",
@@ -87,6 +88,8 @@ __all__ = [
     "render_speculative_md",
     "render_suites_md",
     "render_tool_report_md",
+    "render_vlm_html",
+    "render_vlm_md",
     "render_xray_html",
     "resolve_suite_path",
     "run_api_trace",
@@ -99,6 +102,7 @@ __all__ = [
     "summarize_layer_sensitivity",
     "summarize_lens_origins",
     "summarize_moe_routing",
+    "summarize_vlm_ablation",
     "token_acceptance",
     "validate_prompts",
 ]

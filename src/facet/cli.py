@@ -33,6 +33,7 @@ from facet.scoring import load_prompts, score_traces, validate_prompts
 from facet.speculative import analyze_speculative, render_speculative_html, render_speculative_md
 from facet.suites import list_suites, load_suite_pack, render_suites_md, resolve_suite_path
 from facet.tool_eval import analyze_tool_calls, render_tool_report_md
+from facet.vlm import render_vlm_html, render_vlm_md, run_vlm_ablation_hf
 from facet.xray import render_xray_html
 
 
@@ -501,6 +502,33 @@ def _cmd_lens(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_vlm_audit(args: argparse.Namespace) -> int:
+    if args.from_json:
+        report = json.loads(Path(args.from_json).read_text(encoding="utf-8-sig"))
+    else:
+        if not args.model or not args.manifest:
+            raise SystemExit("facet vlm-audit requires either --from-json or (--model and --manifest).")
+        report = run_vlm_ablation_hf(
+            args.model,
+            args.manifest,
+            max_new_tokens=args.max_new_tokens,
+            trust_remote_code=args.trust_remote_code,
+        )
+    wrote = False
+    if args.json_out:
+        _write_or_print(json.dumps(report, ensure_ascii=False, indent=2) + "\n", args.json_out)
+        wrote = True
+    if args.md_out:
+        _write_or_print(render_vlm_md(report, title=args.title), args.md_out)
+        wrote = True
+    if args.html_out:
+        _write_or_print(render_vlm_html(report, title=args.title), args.html_out)
+        wrote = True
+    if not wrote:
+        _write_or_print(render_vlm_md(report, title=args.title), None)
+    return 0
+
+
 def _cmd_moe_scan(args: argparse.Namespace) -> int:
     if args.from_json:
         report = json.loads(Path(args.from_json).read_text(encoding="utf-8-sig"))
@@ -777,6 +805,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_ta.add_argument("--format", choices=["md", "json"], default="md")
     p_ta.add_argument("--out")
     p_ta.set_defaults(func=_cmd_tool_audit)
+
+    p_vlm = sub.add_parser("vlm-audit", help="Run 4-way Vision-vs-LLM quantization ablation on a multimodal VLM.")
+    p_vlm.add_argument("--from-json", help="Offline mode: render MD/HTML from an existing vlm-audit JSON report.")
+    p_vlm.add_argument("--model", help="HuggingFace VLM ID (e.g. Qwen/Qwen2.5-VL-3B-Instruct).")
+    p_vlm.add_argument("--manifest", help="JSONL manifest with image/prompt/expected/task entries.")
+    p_vlm.add_argument("--max-new-tokens", type=int, default=48)
+    p_vlm.add_argument("--trust-remote-code", action="store_true")
+    p_vlm.add_argument("--title", help="Optional custom title.")
+    p_vlm.add_argument("--json-out")
+    p_vlm.add_argument("--md-out")
+    p_vlm.add_argument("--html-out")
+    p_vlm.set_defaults(func=_cmd_vlm_audit)
 
     p_moe = sub.add_parser("moe-scan", help="Scan MoE router collapse, expert flip rates & Top-k Jaccard stability.")
     p_moe.add_argument("--from-json", help="Offline mode: render MD/HTML from an existing moe-scan JSON report.")

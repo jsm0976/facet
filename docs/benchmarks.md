@@ -325,3 +325,18 @@ Full reports & per-layer SVG dashboards: [`../results/v2.30/`](../results/v2.30/
 
 - **Takeaway 1 (Quantization Quirk in `transformers 5.x`):** Fused 3D expert tensors (`48` tensors, `1,207,959,552` params) and `TopKRouter` modules (`24` modules, `786,432` params) are not `nn.Linear`, so standard `BitsAndBytesConfig` only quantized `96` attention linear layers and **increased VRAM (`2.55 GB → 4.77 GB`)** due to unquantized fused experts being loaded outside FP16!
 - **Takeaway 2 (Expert Flip Amplification):** Even before quantizing experts/routers, attention-only `NF4` flips **`11.97%`** of Top-1 expert choices (`4.1×` higher than `INT8` `2.93%`). Quantizing fused experts (`int4`) pushes flips to **`14.88%`**, and quantizing routers too pushes it to **`18.97%`** (**`30.00%` at `L15`**), while top-8 averaging cushions Jaccard (`89.26%`) and output token KL (`0.1413`).
+
+---
+
+## `v2.4.0` — Multimodal (VLM) Vision-vs-LLM Quantization Split (`facet vlm-audit`)
+
+Full report & interactive HTML/SVG dashboard: [`../results/v2.40/`](../results/v2.40/). Model: `Qwen/Qwen2.5-VL-3B-Instruct` (`Qwen2_5_VLForConditionalGeneration`), 12 synthetic 640×420 PNGs (`ocr_receipt`, `bar_chart`, `table_lookup`, `korean_doc`, 3 each).
+
+| Condition | Mean KL | Top-1 Flip | Accuracy (`n=12`) | VRAM (MB) | Saved (MB) | Vision Q/FP16 | LLM Q/FP16 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `fp16_all` | `0.0000` | `0.00%` | `100.0%` (12/12) | `7161.4` | `+0.0` | `0/162` | `0/252` |
+| `nf4_vision_only` | **`0.0009`** (`9.0%`) | `1.06%` | `100.0%` (12/12) | `6371.6` | **`+789.8`** | `162/0` | `0/252` |
+| `nf4_llm_only` | **`0.0091`** (`91.0%`) | `3.17%` | `100.0%` (12/12) | `3411.2` | **`+3750.2`** | `0/162` | `252/0` |
+| `nf4_all` | **`0.0118`** | `3.70%` | `100.0%` (12/12) | **`2467.3`** | **`+4694.1` (`-65.5%`)** | `162/0` | `252/0` |
+
+- **Takeaway:** On `Qwen2.5-VL-3B-Instruct`, the **LLM decoder drives `91.0%` of additive quantization KL** (`0.0091` vs Vision `0.0009`, interaction `+0.0018` nats). Quantizing the Vision encoder alone saves `789.8 MB` with near-zero drift (`0.0009` KL, `1.06%` flip) and `100%` accuracy across all 4 tasks including `korean_doc`. Full `nf4_all` cuts VRAM from `7.16 GB` down to **`2.47 GB` (`-65.5%`)**.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "facet-llm"
-version = "2.3.0"
+version = "2.4.0"
 description = "Korean LLM quantization collapse analyzer & interactive token-probability X-ray."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -28,6 +28,8 @@ gpu = [
   "transformers>=4.44",
   "accelerate>=0.33",
   "bitsandbytes>=0.43",
+  "pillow>=10.0",
+  "torchvision>=0.18",
 ]
 
 [project.scripts]
