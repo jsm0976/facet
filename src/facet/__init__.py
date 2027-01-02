@@ -43,7 +43,7 @@ from facet.tool_eval import analyze_tool_calls, diagnose_tool_output, parse_tool
 from facet.vlm import render_vlm_html, render_vlm_md, summarize_vlm_ablation
 from facet.xray import render_xray_html
 
-__version__ = "3.0.0"
+__version__ = "3.1.0"
 
 __all__ = [
     "BUILTIN_SUITES",

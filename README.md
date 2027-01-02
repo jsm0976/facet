@@ -144,6 +144,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 ## Release History
 
+- **`v3.1.0`**: Shared lazy-GPU (`_hf_utils.py`) & HTML/CSS/JS (`_html.py`) refactor, zero `torch_dtype`/`min_pixels` deprecation warnings, modularized `tests/` (4 files, `51/51 OK`), `ruff` CI lint gate (caught & fixed `_free_gpu` bug in `moe.py`), and `torchao_int8` / `torchao_int4` / `hqq_int4` backend support verified on `GraniteMoe`.
 - **`v3.0.0`**: Community Quantization Safety Leaderboard (`facet leaderboard`, 17 verified entries, `.github/workflows/leaderboard.yml` PR validator), Kaggle Free `T4 × 2` 14B one-click notebook (`notebooks/facet_kaggle_14b.ipynb`), live Leaderboard/MoE/VLM/Spec-Check demos, and `v3` reusable Action tag.
 - **`v2.4.0`**: Multimodal VLM Vision-vs-LLM quantization ablation (`facet vlm-audit`, 4-way factorial matrix, synthetic PNG generator) verified on `Qwen/Qwen2.5-VL-3B-Instruct` (`LLM` `91.0%` vs `Vision` `9.0%` KL share, `-65.5%` VRAM, `12/12` accuracy).
 - **`v2.3.0`**: MoE router collapse & expert flip analyzer (`facet moe-scan`, Top-1 flip, Top-k Jaccard, router KL, fused-expert/router INT4 fake-quant ablation) verified on `ibm-granite/granite-3.1-1b-a400m-instruct` (24L, 32 experts, 12,000 router decisions).

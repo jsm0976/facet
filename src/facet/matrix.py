@@ -10,6 +10,7 @@ import html
 import json
 import re
 from collections import Counter
+from facet._html import safe_json_for_html
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -285,10 +286,9 @@ def render_matrix_html(
     layer_scans: Sequence[dict[str, Any]] | None = None,
 ) -> str:
     """Render standalone warm-editorial HTML matrix dashboard v2 (with Pareto SVG & layer heatmap)."""
-    payload = json.dumps(
-        {**matrix, "xray_links": xray_links or {}, "layer_scans": list(layer_scans or [])},
-        ensure_ascii=False,
-    ).replace("</", "<\\/")
+    payload = safe_json_for_html(
+        {**matrix, "xray_links": xray_links or {}, "layer_scans": list(layer_scans or [])}
+    )
 
     return f"""<!doctype html>
 <html lang="ko">

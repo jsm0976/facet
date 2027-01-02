@@ -349,3 +349,20 @@ Full report & interactive HTML/SVG dashboard: [`../results/v2.40/`](../results/v
 - **Live Domain Dashboards:** [MoE (`GraniteMoE`)](https://jsm0976.github.io/demos/facet-moe.html) · [VLM (`Qwen2.5-VL-3B`)](https://jsm0976.github.io/demos/facet-vlm.html) · [Spec-Check (`EXAONE 2.4B→7.8B`)](https://jsm0976.github.io/demos/facet-spec.html) · [Playground](https://jsm0976.github.io/demos/facet-playground.html).
 - **One-Click Kaggle `T4 × 2` (32 GB) 14B Notebook:** [`../notebooks/facet_kaggle_14b.ipynb`](../notebooks/facet_kaggle_14b.ipynb).
 - **Reusable GitHub Action:** `uses: jsm0976/facet@v3` (and `@v3.0.0`).
+
+---
+
+## `v3.1.0` — Shared GPU/HTML Refactor, `ruff` CI & Packed MoE Backends (`TorchAO` / `HQQ`)
+
+Full report & SVG dashboard: [`../results/v3.10/`](../results/v3.10/). Refactored shared lazy-GPU (`src/facet/_hf_utils.py`) and HTML/CSS/JS (`src/facet/_html.py`) helpers across 5 GPU runners and 6 report modules, eliminated `torch_dtype` / `min_pixels` deprecation warnings, split `tests/` into 4 cohesive modules (`51/51 OK`), and added `ruff` static linting to CI.
+
+### MoE Quantization Backend Comparison (`ibm-granite/granite-3.1-1b-a400m-instruct`, `en_v2` 18q, 12,000 decisions)
+
+| Backend (`--precision`) | Status (`transformers 5.27.1`, `torch 2.11+cu128`) | Quantized Linear | Top-1 Expert Flip | Top-8 Jaccard | Router KL | Output KL (Flip) | VRAM (FP16 → Config) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `int8` (BitsAndBytes) | OK | 96 | `2.93%` (`351/12000`) | `98.26%` | `0.000158` | `0.0044` (`2.40%`) | `2545.6 → 4803.9` MB |
+| **`torchao_int8`** (`0.18.0`) | **OK** | 96 | **`2.62%`** (`314/12000`) | **`98.42%`** | **`0.000135`** | **`0.0042` (`1.80%`)** | `2545.6 → 4803.9` MB |
+| `torchao_int4` (`group=128`) | `ImportError: Requires mslk >= 1.0.0` | — | — | — | — | — | — |
+| `hqq_int4` (`0.2.8.post2`) | `NotImplementedError` (`HQQ` unsupported in `5.27.1`) | — | — | — | — | — | — |
+
+- **Takeaway:** `torchao_int8` edges out BitsAndBytes `int8` across every stability metric (`-0.31 pp` Top-1 expert flip, `-0.60 pp` output token flip), **and independently confirms** that in `transformers 5.x`, non-`nn.Linear` fused 3D MoE experts (`48` tensors, `1.21B` params) and `TopKRouter` modules are skipped by **both** BitsAndBytes and TorchAO, causing identical VRAM expansion (`2.55 GB → 4.80 GB`).

@@ -20,16 +20,21 @@ even on `transformers 5.x` where BitsAndBytes skips non-`nn.Linear` fused MoE mo
 from __future__ import annotations
 
 import html
-import json
-import math
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Literal, Mapping, Sequence
 
+from facet._hf_utils import (
+    allocated_vram_mb,
+    build_hf_load_kwargs,
+    format_chat_prompt,
+    free_gpu_memory,
+)
+from facet._html import BASE_REPORT_CSS, safe_json_for_html
 from facet.divergence import entropy, kl_divergence
 from facet.scoring import load_prompts
 
-QuantPrecision = Literal["fp16", "bf16", "int8", "nf4"]
+QuantPrecision = Literal["fp16", "bf16", "int8", "nf4", "torchao_int4", "torchao_int8", "hqq_int4"]
 FakeQuantMode = Literal["none", "int8", "int4"]
 
 
@@ -201,7 +206,7 @@ def render_moe_md(report: Mapping[str, Any], *, title: str | None = None) -> str
     if inv:
         lines += [
             f"- **VRAM (FP16 → Config):** `{inv.get('base_vram_mb', 0.0):.1f}` → `{inv.get('cand_vram_mb', 0.0):.1f}` MB (`Δ {inv.get('cand_vram_mb', 0.0) - inv.get('base_vram_mb', 0.0):+.1f}` MB)",
-            f"- **Quantization Inventory:** BnB quantized linear layers `{inv.get('quantized_linear_count', 0)}` · Router modules `{inv.get('router_module_count', 0)}` (`{inv.get('router_param_count', 0):,}` params, protected=`{inv.get('protect_routers', False)}`, fake_quant=`{inv.get('router_quant', 'none')}`) · Fused expert tensors `{inv.get('expert_tensor_count', 0)}` (`{inv.get('expert_param_count', 0):,}` params, fake_quant=`{inv.get('experts_quant', 'none')}`)",
+            f"- **Quantization Inventory:** Quantized linear layers `{inv.get('quantized_linear_count', 0)}` · Router modules `{inv.get('router_module_count', 0)}` (`{inv.get('router_param_count', 0):,}` params, protected=`{inv.get('protect_routers', False)}`, fake_quant=`{inv.get('router_quant', 'none')}`) · Fused expert tensors `{inv.get('expert_tensor_count', 0)}` (`{inv.get('expert_param_count', 0):,}` params, fake_quant=`{inv.get('experts_quant', 'none')}`)",
         ]
         if inv.get("bnb_skip_modules"):
             lines.append(f"- **BnB Skipped Router/Head Modules:** `{len(inv['bnb_skip_modules'])}`")
@@ -232,7 +237,7 @@ def render_moe_html(report: Mapping[str, Any], *, title: str | None = None) -> s
     model_short = str(report.get("model", "model")).split("/")[-1]
     page_title = title or f"facet MoE Scan — {model_short} ({report.get('config_label', report.get('precision', 'quant'))})"
     esc_title = html.escape(page_title)
-    safe_json = json.dumps(report, ensure_ascii=False).replace("</", "<\\/")
+    safe_json = safe_json_for_html(report)
     verdict = "FRAGILE" if s.get("router_fragile") else "STABLE"
     v_color = "#dc2626" if s.get("router_fragile") else "#0f766e"
     return f"""<!doctype html>
@@ -242,21 +247,7 @@ def render_moe_html(report: Mapping[str, Any], *, title: str | None = None) -> s
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>{esc_title}</title>
 <style>
-body {{ margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #f6f8fb; color: #16202e; }}
-header {{ background: #fff; border-bottom: 1px solid #dce3ec; padding: 16px 24px; }}
-header h1 {{ margin: 0 0 4px; font-size: 20px; }}
-.sub {{ font-size: 13px; color: #5b6778; }}
-.wrap {{ max-width: 1120px; margin: 0 auto; padding: 20px 24px 48px; }}
-.kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }}
-.card {{ background: #fff; border: 1px solid #dce3ec; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }}
-.klbl {{ font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5b6778; }}
-.kval {{ font-size: 22px; font-weight: 700; margin-top: 3px; }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }}
-svg {{ width: 100%; height: auto; display: block; }}
-table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
-th, td {{ border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; }}
-th:first-child, td:first-child {{ text-align: left; }}
-.mono {{ font-family: ui-monospace, SFMono-Regular, monospace; }}
+{BASE_REPORT_CSS}
 </style>
 </head>
 <body>
@@ -319,13 +310,7 @@ document.getElementById("layer-body").innerHTML = rows.map(r =>
 
 
 def _format_prompt(tokenizer: Any, text: str, use_chat_template: bool) -> str:
-    if use_chat_template and getattr(tokenizer, "chat_template", None):
-        return tokenizer.apply_chat_template(
-            [{"role": "user", "content": text}],
-            tokenize=False,
-            add_generation_prompt=True,
-        )
-    return text
+    return format_chat_prompt(tokenizer, text, use_chat_template)
 
 
 def _discover_router_modules(model: Any) -> tuple[list[tuple[str, Any]], list[str]]:
@@ -389,10 +374,15 @@ def _fake_quant_tensor_inplace(param: Any, mode: FakeQuantMode, *, group_size: i
 
 
 def _count_bnb_linear(model: Any) -> int:
+    """Count quantized linear layers (BitsAndBytes, HQQ, or TorchAO weight subclasses)."""
     cnt = 0
     for mod in model.modules():
         cls = type(mod).__name__
-        if cls in ("Linear4bit", "Linear8bitLt"):
+        if cls in ("Linear4bit", "Linear8bitLt", "HQQLinear"):
+            cnt += 1
+            continue
+        w = getattr(mod, "weight", None)
+        if w is not None and type(w).__name__ in ("AffineQuantizedTensor", "Int4Tensor", "Int8Tensor"):
             cnt += 1
     return cnt
 
@@ -442,9 +432,8 @@ def run_moe_router_scan_hf(
     trust_remote_code: bool = False,
 ) -> dict[str, Any]:
     """Run paired FP16 vs quantized MoE router scan on a local HuggingFace GPU model."""
-    import gc
     import torch
-    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
     prompts = load_prompts(prompts_path)[: max(1, int(max_prompts))]
     tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=trust_remote_code)
@@ -457,25 +446,16 @@ def run_moe_router_scan_hf(
     num_experts = int(getattr(cfg, "num_local_experts", getattr(cfg, "num_experts", 0)))
     top_k = int(getattr(cfg, "num_experts_per_tok", getattr(cfg, "num_selected_experts", 2)))
 
-    def _free_gpu() -> None:
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-
     # Pass 1: FP16 baseline greedy decode + teacher-forced router/logits capture
-    _free_gpu()
+    free_gpu_memory()
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
     base_model = AutoModelForCausalLM.from_pretrained(
         model_id,
-        torch_dtype=torch.float16,
-        device_map="auto",
-        trust_remote_code=trust_remote_code,
+        **build_hf_load_kwargs("fp16", trust_remote_code=trust_remote_code),
     )
     base_model.eval()
-    base_vram_mb = (
-        torch.cuda.memory_allocated() / (1024 ** 2) if torch.cuda.is_available() else 0.0
-    )
+    base_vram_mb = allocated_vram_mb()
 
     routers_base, linear_router_names = _discover_router_modules(base_model)
     expert_tensors_base = _discover_expert_tensors(base_model)
@@ -554,34 +534,18 @@ def run_moe_router_scan_hf(
             )
 
     del base_model
-    _free_gpu()
+    free_gpu_memory()
 
     # Pass 2: Load quantized candidate
     bnb_skip: list[str] = []
     if protect_routers:
         bnb_skip = sorted(set(linear_router_names + ["lm_head"]))
 
-    load_kwargs: dict[str, Any] = {
-        "device_map": "auto",
-        "trust_remote_code": trust_remote_code,
-    }
-    if precision in ("fp16", "bf16"):
-        load_kwargs["torch_dtype"] = torch.float16 if precision == "fp16" else torch.bfloat16
-    elif precision == "int8":
-        load_kwargs["quantization_config"] = BitsAndBytesConfig(
-            load_in_8bit=True,
-            llm_int8_skip_modules=bnb_skip if bnb_skip else None,
-        )
-    elif precision == "nf4":
-        load_kwargs["quantization_config"] = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.float16,
-            llm_int8_skip_modules=bnb_skip if bnb_skip else None,
-        )
-    else:
-        raise ValueError(f"Unsupported precision: {precision}")
+    load_kwargs = build_hf_load_kwargs(
+        precision,
+        trust_remote_code=trust_remote_code,
+        skip_modules=bnb_skip or None,
+    )
 
     cand_model = AutoModelForCausalLM.from_pretrained(model_id, **load_kwargs)
     cand_model.eval()
@@ -659,7 +623,7 @@ def run_moe_router_scan_hf(
                     layer_records.append(cmp_r)
 
     del cand_model
-    _free_gpu()
+    free_gpu_memory()
 
     summary = summarize_moe_routing(layer_records, num_experts=num_experts, top_k=top_k)
     parts = [precision]
@@ -675,7 +639,7 @@ def run_moe_router_scan_hf(
     if expert_param_count > 0 and bnb_linear_count > 0 and experts_quant == "none":
         note = (
             "In transformers 5.x, fused 3D MoE experts and TopKRouter modules are not nn.Linear, "
-            "so standard BitsAndBytes only quantized attention/shared linear layers while keeping experts and routers in FP16."
+            f"so `{precision}` only quantized attention/shared linear layers while keeping experts and routers unquantized."
         )
 
     return {

@@ -10,12 +10,11 @@ estimated wall-time speedup across candidate draft lengths `K`.
 from __future__ import annotations
 
 import html
-import json
-import math
 from collections import defaultdict
 from typing import Any, Mapping, Sequence
 
-from facet.divergence import _OTHER_KEY, _to_dist, align_distributions, kl_divergence
+from facet._html import BASE_REPORT_CSS, JS_ESC, safe_json_for_html
+from facet.divergence import _OTHER_KEY, _percentile, _to_dist, align_distributions, kl_divergence
 from facet.schemas import PromptTrace, TokenStep
 
 
@@ -74,14 +73,6 @@ def estimated_speedup(alpha: float, k: int, cost_ratio: float) -> float:
     if denom <= 0.0:
         return 1.0
     return expected_tokens_per_step(alpha, kk) / denom
-
-
-def _percentile(values: Sequence[float], q: float) -> float:
-    if not values:
-        return 0.0
-    ordered = sorted(values)
-    idx = min(len(ordered) - 1, max(0, math.floor(len(ordered) * q)))
-    return float(ordered[idx])
 
 
 def analyze_speculative(
@@ -248,7 +239,7 @@ def render_speculative_html(report: Mapping[str, Any], *, title: str | None = No
     """Render a standalone zero-dep HTML/SVG Speculative Decoding compatibility viewer."""
     page_title = title or f"facet Spec-Check — {report['draft_model'].split('/')[-1]} → {report['target_model'].split('/')[-1]}"
     esc_title = html.escape(page_title)
-    safe_json = json.dumps(report, ensure_ascii=False).replace("</", "<\\/")
+    safe_json = safe_json_for_html(report)
     best = report.get("best_k") or {"k": 0, "estimated_speedup": 1.0}
     return f"""<!doctype html>
 <html lang="en">
@@ -257,21 +248,7 @@ def render_speculative_html(report: Mapping[str, Any], *, title: str | None = No
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>{esc_title}</title>
 <style>
-body {{ margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #f6f8fb; color: #16202e; }}
-header {{ background: #fff; border-bottom: 1px solid #dce3ec; padding: 16px 24px; }}
-header h1 {{ margin: 0 0 4px; font-size: 20px; }}
-.sub {{ font-size: 13px; color: #5b6778; }}
-.wrap {{ max-width: 1120px; margin: 0 auto; padding: 20px 24px 48px; }}
-.kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }}
-.card {{ background: #fff; border: 1px solid #dce3ec; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }}
-.klbl {{ font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5b6778; }}
-.kval {{ font-size: 22px; font-weight: 700; margin-top: 3px; }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }}
-svg {{ width: 100%; height: auto; display: block; }}
-table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
-th, td {{ border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; }}
-th:first-child, td:first-child {{ text-align: left; }}
-.mono {{ font-family: ui-monospace, SFMono-Regular, monospace; }}
+{BASE_REPORT_CSS}
 </style>
 </head>
 <body>
@@ -297,7 +274,7 @@ th:first-child, td:first-child {{ text-align: left; }}
 </div>
 <script>
 const SPEC = {safe_json};
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}}[c]));
+{JS_ESC}
 (function() {{
   const svg = document.getElementById("axis-svg");
   const cats = SPEC.by_category || [];

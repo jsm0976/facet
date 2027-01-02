@@ -854,7 +854,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_moe.add_argument("--from-json", help="Offline mode: render MD/HTML from an existing moe-scan JSON report.")
     p_moe.add_argument("--model", help="HuggingFace MoE model ID (e.g. ibm-granite/granite-3.1-1b-a400m-instruct).")
     p_moe.add_argument("--prompts", help="Prompt suite alias or JSONL path (e.g. en_v2).")
-    p_moe.add_argument("--precision", choices=["fp16", "bf16", "int8", "nf4"], default="nf4")
+    p_moe.add_argument(
+        "--precision",
+        choices=["fp16", "bf16", "int8", "nf4", "torchao_int4", "torchao_int8", "hqq_int4"],
+        default="nf4",
+    )
     p_moe.add_argument("--protect-routers", action="store_true", help="Keep router weights in FP16.")
     p_moe.add_argument("--router-quant", choices=["none", "int8", "int4"], default="none", help="Fake-quantize TopKRouter weights (group-128).")
     p_moe.add_argument("--experts-quant", choices=["none", "int8", "int4"], default="none", help="Fake-quantize fused 3D expert tensors (group-128).")

@@ -17,14 +17,15 @@ linear layer counts for both Vision and LLM towers.
 
 from __future__ import annotations
 
-import gc
 import html
 import json
 import re
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping
 
+from facet._hf_utils import allocated_vram_mb, build_hf_load_kwargs, free_gpu_memory
+from facet._html import BASE_REPORT_CSS, JS_ESC, safe_json_for_html
 from facet.divergence import kl_divergence
 
 CONDITION_ORDER = ("fp16_all", "nf4_vision_only", "nf4_llm_only", "nf4_all")
@@ -195,7 +196,7 @@ def render_vlm_html(report: Mapping[str, Any], *, title: str | None = None) -> s
     model_short = str(report.get("model", "model")).split("/")[-1]
     page_title = title or f"facet VLM Ablation — {model_short}"
     esc_title = html.escape(page_title)
-    safe_json = json.dumps(report, ensure_ascii=False).replace("</", "<\\/")
+    safe_json = safe_json_for_html(report)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -203,21 +204,7 @@ def render_vlm_html(report: Mapping[str, Any], *, title: str | None = None) -> s
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>{esc_title}</title>
 <style>
-body {{ margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #f6f8fb; color: #16202e; }}
-header {{ background: #fff; border-bottom: 1px solid #dce3ec; padding: 16px 24px; }}
-header h1 {{ margin: 0 0 4px; font-size: 20px; }}
-.sub {{ font-size: 13px; color: #5b6778; }}
-.wrap {{ max-width: 1120px; margin: 0 auto; padding: 20px 24px 48px; }}
-.kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }}
-.card {{ background: #fff; border: 1px solid #dce3ec; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }}
-.klbl {{ font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5b6778; }}
-.kval {{ font-size: 22px; font-weight: 700; margin-top: 3px; }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }}
-svg {{ width: 100%; height: auto; display: block; }}
-table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
-th, td {{ border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; }}
-th:first-child, td:first-child {{ text-align: left; }}
-.mono {{ font-family: ui-monospace, SFMono-Regular, monospace; }}
+{BASE_REPORT_CSS}
 .rec {{ background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #1e3a8a; margin-bottom: 14px; }}
 </style>
 </head>
@@ -250,7 +237,7 @@ th:first-child, td:first-child {{ text-align: left; }}
 </div>
 <script>
 const VLM = {safe_json};
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}}[c]));
+{JS_ESC}
 const COLORS = {{ fp16_all: "#0f766e", nf4_vision_only: "#d97706", nf4_llm_only: "#2563eb", nf4_all: "#dc2626" }};
 function drawCondBars(id, fn, fmt) {{
   const svg = document.getElementById(id);
@@ -358,22 +345,24 @@ def run_vlm_ablation_hf(
     """Run 4-way Vision-vs-LLM NF4 factorial ablation on a HuggingFace VLM."""
     import torch
     from PIL import Image
-    from transformers import AutoConfig, AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
+    from transformers import AutoConfig, AutoModelForImageTextToText, AutoProcessor
 
     items = _load_manifest(manifest_path)
     cfg = AutoConfig.from_pretrained(model_id, trust_remote_code=trust_remote_code)
     arch = (cfg.architectures or [type(cfg).__name__])[0]
-    processor = AutoProcessor.from_pretrained(
-        model_id,
-        trust_remote_code=trust_remote_code,
-        min_pixels=256 * 28 * 28,
-        max_pixels=512 * 28 * 28,
-    )
-
-    def _free() -> None:
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
+    try:
+        processor = AutoProcessor.from_pretrained(
+            model_id,
+            trust_remote_code=trust_remote_code,
+            size={"shortest_edge": 256 * 28 * 28, "longest_edge": 512 * 28 * 28},
+        )
+    except TypeError:
+        processor = AutoProcessor.from_pretrained(
+            model_id,
+            trust_remote_code=trust_remote_code,
+            min_pixels=256 * 28 * 28,
+            max_pixels=512 * 28 * 28,
+        )
 
     def _encode_item(item: dict[str, Any]) -> dict[str, Any]:
         img = Image.open(item["_image_path"]).convert("RGB")
@@ -403,15 +392,13 @@ def run_vlm_ablation_hf(
         return tf_inputs
 
     # First pass (FP16) discovers exact vision/LLM module names and records baseline traces.
-    _free()
+    free_gpu_memory()
     base_model = AutoModelForImageTextToText.from_pretrained(
         model_id,
-        torch_dtype=torch.float16,
-        device_map="auto",
-        trust_remote_code=trust_remote_code,
+        **build_hf_load_kwargs("fp16", trust_remote_code=trust_remote_code),
     )
     base_model.eval()
-    base_vram = torch.cuda.memory_allocated() / (1024 ** 2) if torch.cuda.is_available() else 0.0
+    base_vram = allocated_vram_mb()
     vis_names, llm_names, other_names = _classify_vlm_linear_modules(base_model)
     base_counts = _count_vlm_quant_state(base_model)
 
@@ -456,7 +443,7 @@ def run_vlm_ablation_hf(
             )
 
     del base_model
-    _free()
+    free_gpu_memory()
 
     runs: dict[str, dict[str, Any]] = {
         "fp16_all": {
@@ -485,22 +472,18 @@ def run_vlm_ablation_hf(
     }
 
     for cond in ("nf4_vision_only", "nf4_llm_only", "nf4_all"):
-        _free()
-        bnb_cfg = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.float16,
-            llm_int8_skip_modules=skip_map[cond],
-        )
+        free_gpu_memory()
         c_model = AutoModelForImageTextToText.from_pretrained(
             model_id,
-            quantization_config=bnb_cfg,
-            device_map="auto",
-            trust_remote_code=trust_remote_code,
+            **build_hf_load_kwargs(
+                "nf4",
+                trust_remote_code=trust_remote_code,
+                skip_modules=skip_map[cond],
+                compute_dtype=torch.float16,
+            ),
         )
         c_model.eval()
-        c_vram = torch.cuda.memory_allocated() / (1024 ** 2) if torch.cuda.is_available() else 0.0
+        c_vram = allocated_vram_mb()
         c_counts = _count_vlm_quant_state(c_model)
 
         kls: list[float] = []
@@ -549,7 +532,7 @@ def run_vlm_ablation_hf(
                         total_toks += 1
 
         del c_model
-        _free()
+        free_gpu_memory()
 
         passed = sum(1 for s_row in samples if s_row["passed"])
         runs[cond] = {

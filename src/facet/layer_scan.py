@@ -406,10 +406,11 @@ def run_layer_scan_hf(
     """
     try:
         import torch
-        from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+        from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
     except ImportError as exc:
         raise RuntimeError("GPU dependencies required: pip install -e '.[gpu]'") from exc
 
+    from facet._hf_utils import allocated_vram_mb, build_bnb_config, free_gpu_memory
     from facet.divergence import compare_token
     from facet.schemas import TokenStep, load_traces
 
@@ -419,32 +420,16 @@ def run_layer_scan_hf(
         getattr(AutoConfig.from_pretrained(model_id, trust_remote_code=trust_remote_code), "num_hidden_layers", 28)
     )
 
-    def _make_bnb_config(skip_modules: list[str] | None = None):
-        extra = (
-            {"llm_int8_skip_modules": list(dict.fromkeys([*skip_modules, "lm_head"]))}
-            if skip_modules
-            else {}
-        )
-        if precision == "int8":
-            return BitsAndBytesConfig(load_in_8bit=True, **extra)
-        return BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
-            **extra,
-        )
-
     def _mean_kl_for_skip(skip_modules: list[str]) -> tuple[float, float]:
-        gc.collect()
-        torch.cuda.empty_cache()
+        free_gpu_memory()
         torch.cuda.reset_peak_memory_stats()
-        cfg = _make_bnb_config(skip_modules or None)
+        skips = [*skip_modules, "lm_head"] if skip_modules else None
+        cfg = build_bnb_config(precision, skip_modules=skips)
         model = AutoModelForCausalLM.from_pretrained(
             model_id, quantization_config=cfg, device_map="auto", trust_remote_code=trust_remote_code
         )
         model.eval()
-        weight_vram_mb = torch.cuda.memory_allocated() / (1024 * 1024)
+        weight_vram_mb = allocated_vram_mb()
         device = next(model.parameters()).device
         kls: list[float] = []
         with torch.no_grad():

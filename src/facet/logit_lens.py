@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import gc
 import html
-import json
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from facet._hf_utils import build_hf_load_kwargs, free_gpu_memory
+from facet._html import JS_ESC, safe_json_for_html
 from facet.divergence import compare_runs, kl_divergence
 from facet.schemas import load_traces
 
@@ -293,7 +294,7 @@ def render_lens_html(report: Mapping[str, Any], *, title: str | None = None) -> 
     kv = str(report.get("kv_cache", "none"))
     cfg = f"{precision}+{kv}" if kv != "none" else precision
     page_title = title or f"facet Logit-Lens — {model.split('/')[-1]} ({cfg})"
-    safe_json = json.dumps(report, ensure_ascii=False).replace("</", "<\\/")
+    safe_json = safe_json_for_html(report)
     esc_title = html.escape(page_title)
     esc_model = html.escape(model)
     esc_cfg = html.escape(cfg)
@@ -391,7 +392,7 @@ tr.origin-row {{ background: #fef2f2; font-weight: 600; }}
 <script>
 const LENS_DATA = {safe_json};
 const PALETTE = ["#2563eb","#dc2626","#059669","#d97706","#7c3aed","#0891b2","#be185d","#4b5563"];
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}}[c]));
+{JS_ESC}
 const fmtTok = s => esc(JSON.stringify(String(s ?? "")).slice(1,-1));
 
 function drawKlChart(activeIdx) {{
@@ -651,8 +652,7 @@ def run_logit_lens_hf(
     """Run paired FP16 vs quantized Logit-Lens layer attribution on GPU."""
     try:
         import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-        import transformers
+        from transformers import AutoModelForCausalLM, AutoTokenizer
     except ImportError as exc:
         raise RuntimeError(
             "GPU dependencies are not installed. Install with: pip install -e '.[gpu]'"
@@ -671,18 +671,11 @@ def run_logit_lens_hf(
         prompt_groups[t["prompt_id"]].append(t)
 
     tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=trust_remote_code)
-    major_minor = tuple(int(x) for x in transformers.__version__.split(".")[:2] if x.isdigit())
-    dtype_key = "dtype" if major_minor >= (4, 56) else "torch_dtype"
 
     # Pass 1: FP16 baseline hidden states.
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
-    base_model = AutoModelForCausalLM.from_pretrained(
-        model_id,
-        device_map="auto",
-        trust_remote_code=trust_remote_code,
-        **{dtype_key: torch.float16},
-    )
+    free_gpu_memory()
+    base_kwargs = build_hf_load_kwargs("fp16", trust_remote_code=trust_remote_code)
+    base_model = AutoModelForCausalLM.from_pretrained(model_id, **base_kwargs)
     base_model.eval()
     base_norm, base_head = _resolve_norm_and_head(base_model)
     base_lens, num_layers, base_diff = _collect_hidden_lens(
@@ -697,28 +690,10 @@ def run_logit_lens_hf(
         kv_cache="none",
     )
     del base_model, base_norm, base_head
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    free_gpu_memory()
 
     # Pass 2: Candidate quantized (weight and/or KV-cache) hidden states.
-    cand_kwargs: dict[str, Any] = {"device_map": "auto", "trust_remote_code": trust_remote_code}
-    if precision == "fp16":
-        cand_kwargs[dtype_key] = torch.float16
-    elif precision == "bf16":
-        cand_kwargs[dtype_key] = torch.bfloat16
-    elif precision == "int8":
-        cand_kwargs["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True)
-    elif precision == "nf4":
-        cand_kwargs["quantization_config"] = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
-        )
-    else:
-        raise ValueError(f"Unsupported precision mode: {precision}")
-
+    cand_kwargs = build_hf_load_kwargs(precision, trust_remote_code=trust_remote_code)
     cand_model = AutoModelForCausalLM.from_pretrained(model_id, **cand_kwargs)
     cand_model.eval()
     cand_norm, cand_head = _resolve_norm_and_head(cand_model)

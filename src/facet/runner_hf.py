@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
+from facet._hf_utils import format_chat_prompt, build_hf_load_kwargs
 from facet.layer_scan import expand_skip_groups
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output
@@ -126,10 +127,7 @@ def build_kv_cache(kv_cache: KvCacheMode):
 
 
 def _format_prompt(tokenizer, prompt_text: str, use_chat_template: bool) -> str:
-    if use_chat_template and getattr(tokenizer, "chat_template", None):
-        messages = [{"role": "user", "content": prompt_text}]
-        return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-    return prompt_text
+    return format_chat_prompt(tokenizer, prompt_text, use_chat_template)
 
 
 def run_hf_trace(
@@ -156,8 +154,7 @@ def run_hf_trace(
     """
     try:
         import torch
-        from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-        import transformers
+        from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
     except ImportError as exc:
         raise RuntimeError(
             "GPU dependencies are not installed. Install with: pip install -e '.[gpu]'"
@@ -176,29 +173,12 @@ def run_hf_trace(
             getattr(AutoConfig.from_pretrained(model_id, trust_remote_code=trust_remote_code), "num_hidden_layers", 28)
         )
         resolved_skips = expand_skip_groups(keep_fp16, num_layers)
-    skip_extra = {"llm_int8_skip_modules": resolved_skips} if resolved_skips else {}
 
-    # transformers >= 4.56 prefers `dtype` over deprecated `torch_dtype`
-    major_minor = tuple(int(x) for x in transformers.__version__.split(".")[:2] if x.isdigit())
-    dtype_key = "dtype" if major_minor >= (4, 56) else "torch_dtype"
-
-    kwargs: dict = {"device_map": "auto", "trust_remote_code": trust_remote_code}
-    if precision == "fp16":
-        kwargs[dtype_key] = torch.float16
-    elif precision == "bf16":
-        kwargs[dtype_key] = torch.bfloat16
-    elif precision == "int8":
-        kwargs["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True, **skip_extra)
-    elif precision == "nf4":
-        kwargs["quantization_config"] = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
-            **skip_extra,
-        )
-    else:
-        raise ValueError(f"Unsupported precision mode: {precision}")
+    kwargs = build_hf_load_kwargs(
+        precision,
+        trust_remote_code=trust_remote_code,
+        skip_modules=resolved_skips or None,
+    )
 
     def _make_kv_cache():
         return build_kv_cache(kv_cache)

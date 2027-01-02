@@ -10,9 +10,9 @@ entirely in the browser with zero server and zero data upload.
 from __future__ import annotations
 
 import html
-import json
 from typing import Any, Mapping, Sequence
 
+from facet._html import safe_json_for_html
 from facet.schemas import PromptTrace, load_traces
 from facet.suites import resolve_suite_path
 
@@ -63,7 +63,7 @@ def render_playground_html(
     payload = {
         "presets": preset_list,
     }
-    safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    safe_json = safe_json_for_html(payload)
     esc_title = html.escape(title)
 
     return f"""<!doctype html>

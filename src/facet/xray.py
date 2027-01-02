@@ -6,15 +6,16 @@ Zero runtime dependencies — pure Python standard library.
 from __future__ import annotations
 
 import html
-import json
 from typing import Any
+
+from facet._html import safe_json_for_html
 
 
 def render_xray_html(comparison: dict[str, Any], *, title: str | None = None) -> str:
     """Render a zero-dependency interactive HTML viewer inspecting FP16 vs quantized tokens."""
     labels = comparison["labels"]
     page_title = title or f"facet X-ray — {labels['base']} vs {labels['cand']}"
-    payload_json = json.dumps(comparison, ensure_ascii=False).replace("</", "<\\/")
+    payload_json = safe_json_for_html(comparison)
     synthetic_banner = (
         '<div class="syn-banner"><strong>PREVIEW (SYNTHETIC TRACE):</strong> '
         "This demo uses a small synthetic trace to preview the X-ray interface before "

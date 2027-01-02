@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import json
+from facet._html import JS_ESC, safe_json_for_html
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -159,7 +160,7 @@ def render_leaderboard_html(entries: Sequence[Mapping[str, Any]], *, title: str 
     page_title = title or "facet — Community Quantization Safety Leaderboard"
     esc_title = html.escape(page_title)
     clean_entries = [{k: v for k, v in e.items() if not str(k).startswith("_")} for e in entries]
-    safe_json = json.dumps(clean_entries, ensure_ascii=False).replace("</", "<\\/")
+    safe_json = safe_json_for_html(clean_entries)
     sample_submission = html.escape(
         json.dumps(
             {
@@ -270,7 +271,7 @@ button:hover {{ opacity:.92; }}
 </div>
 <script>
 const ENTRIES = {safe_json};
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}}[c]));
+{JS_ESC}
 const VCOL = {{ SAFE:"#0f766e", CAUTION:"#d97706", FRAGILE:"#ea580c", COLLAPSED:"#dc2626" }};
 let sortKey = "mean_kl", sortAsc = true;
 
