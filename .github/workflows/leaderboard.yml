@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - "leaderboard/entries/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "leaderboard/entries/**"
   workflow_dispatch:
 
 jobs:
@@ -19,3 +24,32 @@ jobs:
         run: |
           facet leaderboard leaderboard/entries --validate --md-out leaderboard_preview.md
           cat leaderboard_preview.md >> "$GITHUB_STEP_SUMMARY"
+
+  rebuild:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Rebuild leaderboard Markdown & HTML dashboard
+        run: |
+          facet leaderboard leaderboard/entries --validate \
+            --md-out results/v3.00/leaderboard.md \
+            --html-out results/v3.00/facet-leaderboard.html
+      - name: Commit updated leaderboard artifacts if changed
+        run: |
+          if git diff --quiet results/v3.00/; then
+            echo "No leaderboard changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/v3.00/leaderboard.md results/v3.00/facet-leaderboard.html
+          git commit -m "chore: rebuild safety leaderboard artifacts [skip ci]"
+          git push

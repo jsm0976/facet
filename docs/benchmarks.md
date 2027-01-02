@@ -1,6 +1,6 @@
-# facet Benchmarks (`v0.2.0` – `v0.9.5`)
+# facet Benchmarks (`v0.2.0` – `v3.0.0`)
 
-Complete verified measurements collected on **NVIDIA GeForce RTX 4070 SUPER 12GB** (64 GB RAM, Ryzen 7 7800X3D) across **3 model families** (`EXAONE-3.5`, `Qwen2.5`, `Llama-3.2`). Every raw report and interactive HTML viewer is checked into [`../results/`](../results/).
+Complete verified measurements collected on **NVIDIA GeForce RTX 4070 SUPER 12GB** (64 GB RAM, Ryzen 7 7800X3D) across **6 model families** (`EXAONE-3.5`, `Qwen2.5`, `Llama-3.2`, `Qwen3`, `GraniteMoE`, `Qwen2.5-VL`). Every raw report and interactive HTML viewer is checked into [`../results/`](../results/).
 
 - **Interactive Matrix Dashboard (`44` runs · `3` model families):** https://jsm0976.github.io/demos/facet-matrix.html
 - **Interactive KIVI X-ray (`Qwen2.5-3B`):** https://jsm0976.github.io/demos/facet-xray-kivi.html
